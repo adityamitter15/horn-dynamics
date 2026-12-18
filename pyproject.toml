@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "horndyn"
+version = "0.1.0"
+description = "Harmonic oscillator recurrent networks: fast ensemble training and dynamical-systems analysis"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.3", "torchvision>=0.18", "numpy", "scipy", "matplotlib"]
+
+[tool.setuptools]
+packages = ["horndyn"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
