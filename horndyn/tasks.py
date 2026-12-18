@@ -103,21 +103,24 @@ class BeatConfig:
 def beat_batch(tempos_hz: Sequence[float], reps: int, cfg: BeatConfig = BeatConfig(),
                generator: Optional[torch.Generator] = None, noise: Optional[float] = None):
     """Inputs [T, B, 2] (pulse, cue), targets [T, B, 1] and the tempo of each trial [B]."""
-    tempos = torch.tensor([f for f in tempos_hz for _ in range(reps)], dtype=torch.float32)
+    # Times are worked out in float64. In float32, 3 * (1000 / 6) comes out just above
+    # 500, so a beat that lands exactly on a step (6 Hz at 500 ms) would start one step late.
+    tempos = torch.tensor([f for f in tempos_hz for _ in range(reps)], dtype=torch.float64)
     T, B = cfg.steps, len(tempos)
-    t_ms = torch.arange(T, dtype=torch.float32)[:, None] * cfg.dt_ms  # [T, 1]
+    t_ms = torch.arange(T, dtype=torch.float64)[:, None] * cfg.dt_ms  # [T, 1]
     period = 1000.0 / tempos[None, :]                                  # [1, B]
 
-    phase_ms = torch.remainder(t_ms, period)
+    beats_so_far = torch.floor(t_ms / period + 1e-9)
+    phase_ms = t_ms - beats_so_far * period                            # time since the last beat
     pulse = ((phase_ms < cfg.pulse_ms) & (t_ms < cfg.sync_ms)).float()
-    cue = (cfg.cue_scale / period).expand(T, B)
+    cue = (cfg.cue_scale / period).expand(T, B).float()
     u = torch.stack([pulse, cue], dim=-1)
     sigma = cfg.noise if noise is None else noise
     if sigma > 0:
         u = u + sigma * torch.randn(u.shape, generator=generator)
 
-    target = ((torch.cos(2 * math.pi * t_ms / period) + 1) / 2).unsqueeze(-1)
-    return u, target, tempos
+    target = ((torch.cos(2 * math.pi * t_ms / period) + 1) / 2).unsqueeze(-1).float()
+    return u, target, tempos.float()
 
 
 def produced_tempo(output: torch.Tensor, cfg: BeatConfig, threshold: float = 0.5) -> torch.Tensor:
