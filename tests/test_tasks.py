@@ -6,7 +6,8 @@ import pytest
 import torch
 
 from horndyn.tasks import (EXTRAP_TEMPOS_HZ, INTERP_TEMPOS_HZ, TRAIN_TEMPOS_HZ, BeatConfig,
-                           beat_batch, produced_tempo, synthetic_smnist, to_sequence)
+                           beat_batch, pixel_permutation, produced_tempo, synthetic_smnist,
+                           synthetic_splits, to_sequence)
 
 CFG = BeatConfig()
 ALL_TEMPOS = TRAIN_TEMPOS_HZ + INTERP_TEMPOS_HZ + EXTRAP_TEMPOS_HZ
@@ -131,3 +132,18 @@ def test_synthetic_smnist_has_one_bright_pixel_coding_the_class():
     flat = images.flatten(1)
     assert torch.equal(flat.argmax(dim=1), labels * 78)
     assert torch.equal(synthetic_smnist(50, seed=0)[0], images)
+
+
+def test_synthetic_splits_are_disjoint_slices_of_one_draw():
+    train, val, test = synthetic_splits(40, 10, 5, seed=3)
+    assert (len(train), len(val), len(test)) == (40, 10, 5)
+    images, labels = synthetic_smnist(55, seed=3)
+    assert torch.equal(val.tensors[0], images[40:50])
+    assert torch.equal(test.tensors[1], labels[50:])
+
+
+def test_pixel_permutation_is_fixed_by_its_seed():
+    perm = pixel_permutation(0)
+    assert torch.equal(perm.sort().values, torch.arange(784))
+    assert torch.equal(pixel_permutation(0), perm)
+    assert not torch.equal(pixel_permutation(1), perm)

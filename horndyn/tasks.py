@@ -26,16 +26,13 @@ import torch
 # ---------------------------------------------------------------- sequential MNIST
 
 
-def smnist_loaders(root: str, batch_size: int, permuted: bool = False, val_size: int = 1000,
-                   seed: int = 1, distributed: bool = False, num_workers: int = 2,
-                   download: bool = True):
-    """Train / validation / test loaders for (permuted) sequential MNIST.
+def mnist_splits(root: str, val_size: int = 1000, download: bool = True):
+    """Train, validation and test sets of MNIST images (ToTensor only, values in [0, 1]).
 
-    Batches come out as (u [784, B, 1], labels [B]) after `to_sequence`.
-    The last `val_size` training images are held out for validation.
+    The last `val_size` training images are held out for validation, as in the
+    reference set-up. Turn the images into pixel sequences with `to_sequence`.
     """
-    from torch.utils.data import DataLoader, Subset
-    from torch.utils.data.distributed import DistributedSampler
+    from torch.utils.data import Subset
     from torchvision import datasets, transforms
 
     tf = transforms.ToTensor()
@@ -44,15 +41,22 @@ def smnist_loaders(root: str, batch_size: int, permuted: bool = False, val_size:
     n = len(train_full)
     train = Subset(train_full, range(0, n - val_size))
     val = Subset(train_full, range(n - val_size, n))
+    return train, val, test
 
-    sampler = DistributedSampler(train, seed=seed, shuffle=True) if distributed else None
-    gen = torch.Generator().manual_seed(seed)
-    train_dl = DataLoader(train, batch_size=batch_size, shuffle=sampler is None, sampler=sampler,
-                          num_workers=num_workers, pin_memory=True, drop_last=True, generator=gen)
-    val_dl = DataLoader(val, batch_size=1000, num_workers=num_workers)
-    test_dl = DataLoader(test, batch_size=1000, num_workers=num_workers)
-    perm = torch.randperm(784, generator=torch.Generator().manual_seed(seed)) if permuted else None
-    return train_dl, val_dl, test_dl, perm
+
+def synthetic_splits(n_train: int, n_val: int, n_test: int, seed: int = 0):
+    """Train, validation and test sets of `synthetic_smnist` images, for tests and CI."""
+    from torch.utils.data import TensorDataset
+
+    images, labels = synthetic_smnist(n_train + n_val + n_test, seed)
+    a, b = n_train, n_train + n_val
+    return (TensorDataset(images[:a], labels[:a]), TensorDataset(images[a:b], labels[a:b]),
+            TensorDataset(images[b:], labels[b:]))
+
+
+def pixel_permutation(seed: int = 0) -> torch.Tensor:
+    """The fixed pixel order for permuted sequential MNIST."""
+    return torch.randperm(784, generator=torch.Generator().manual_seed(seed))
 
 
 def to_sequence(images: torch.Tensor, perm: Optional[torch.Tensor] = None) -> torch.Tensor:
