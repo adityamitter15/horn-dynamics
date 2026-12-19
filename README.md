@@ -11,20 +11,42 @@ into an oscillator that runs by itself, or does it just ring for a while, like a
 
 Zemlianova, Bose and Rinzel (2024) trained a rate network to keep tapping after a
 metronome stops, and traced its beat to a self-sustained oscillation that appears and
-disappears through bifurcations as the tempo cue changes. I trained three HORNs on the
-same kind of task: pulses for 1 s, then 1 s of keeping the beat with only a tempo cue.
+disappears through bifurcations as the tempo cue changes. I trained HORNs on the same kind
+of task: 1 s of pulses, then keep the beat with only a tempo cue. Three networks had to
+continue for 1 s and three for 3 s.
 
-- They learn the task. On the seven training tempos (2 to 8 Hz) the mean tempo error is 0.02 Hz.
-- They ring. Followed for 30 s, the beat fades at every training tempo, with a decay time
-  between 1.3 and 2.4 s.
-- The fixed point is stable at every cue I tried (0.1 to 1.2; training uses 0.2 to 0.8).
-  Starting next to the fixed point or from the state the pulses leave behind ends in the
-  same place, so I found no second attractor.
-- Training makes the ringing last longer. The damping alone gives a decay time of 0.49 s.
+All six learn the seven training tempos (2 to 8 Hz), with a mean error of 0.02 Hz or less.
+What they do afterwards depends on how long they were trained to continue.
 
-These are three networks of one size, and they only ever had to continue for 1 s, so
-ringing was enough to solve the task. Networks trained to continue for 3 s are the next
-check.
+![The strongest rhythm in each network after the pulses stop](figures/tempo_kept.png)
+
+**Trained to continue for 1 s, they ring.** The fixed point is stable at every cue I tried,
+and the beat fades with a decay time between 1.3 and 2.5 s. The damping alone would give
+0.49 s, so training made the ringing last longer.
+
+**Trained to continue for 3 s, they oscillate by themselves, but the tempo drifts.** The
+fixed point is unstable at every cue in the training range, and after 300 s they are all
+still oscillating. But each network holds only one of its seven tempos that long. The others
+last 12 to 82 s, and then the network falls into a rhythm of its own. In two of the three
+networks that is 7 Hz, whatever the cue says. The size of the beat alone hides this: after
+30 s every one of these beats is still large.
+
+The eigenvalues show where the beat comes from. The 3 s networks have a lightly damped or
+slowly growing mode at each of the seven training tempos, at most 0.03 Hz away from it, with
+a radius between 0.9998 and 1.0018. In the figure these are the points on the unit circle.
+At new tempos the closest mode is damped about as strongly as an uncoupled oscillator, and
+those are the tempos the networks get wrong.
+
+![Eigenvalues at the fixed point](figures/eigenvalues.png)
+
+**The pulses set the tempo, and the cue hardly matters.** When I give pulses at one trained
+tempo and the cue for another, the 3 s networks follow the pulses in 122 of 126 trials and
+the cue in 1. So I think of them as seven tuned bells: the pulses choose which one rings.
+That differs from an oscillator whose tempo is set by its cue. A pair of eigenvalues does
+cross the unit circle as the cue grows (a Neimark-Sacker bifurcation), but only at cues of
+1.57 to 2.44, and training uses 0.2 to 0.8.
+
+These are early results from three networks per condition, all of one size.
 
 ## The model
 
@@ -69,11 +91,13 @@ pip install -r requirements.txt
 python -m pytest -q
 
 python scripts/train_beat.py --ensemble 3 --steps 2000
+python scripts/train_beat.py --ensemble 3 --steps 2000 --continuation-ms 3000
 python scripts/analyse_beat.py results/beat/horn64_k3_seed1_cont1000
+python scripts/analyse_beat.py results/beat/horn64_k3_seed1_cont3000
 python scripts/make_tables.py && python scripts/make_figures.py
 ```
 
-The beat run takes minutes on a laptop CPU. The GPU runs are described in
+The beat runs take tens of minutes on a laptop CPU. The GPU runs are described in
 [kaggle/README.md](kaggle/README.md).
 
 ## Results
@@ -96,20 +120,46 @@ Written by `scripts/make_tables.py` from the files in `results/`.
 | Trained to continue for 1 s | train | 21 of 21 | 0.02 | 0.13 |
 | Trained to continue for 1 s | interpolation | 18 of 18 | 0.40 | 2.56 |
 | Trained to continue for 1 s | extrapolation | 6 of 6 | 1.37 | 3.19 |
+| Trained to continue for 3 s | train | 21 of 21 | 0.00 | 0.01 |
+| Trained to continue for 3 s | interpolation | 18 of 18 | 0.60 | 3.14 |
+| Trained to continue for 3 s | extrapolation | 6 of 6 | 1.92 | 3.00 |
 
-### E5: how the beat is kept, followed for 30 s
+### E5: what becomes of the seven trained tempos, followed for 300 s
 
-| Training | Network | Largest spectral radius, training cues | Training tempos that persist | Fitted decay time (s) | Cues where the radius passes 1 | Cues where the start decides |
+| Training | Network | Largest spectral radius, training cues | Tempo kept for (s), median and range | Tempos still right after 300 s | Rhythms left at the end (Hz) | Cues up to 3 where the radius passes 1 |
 |---|---|---|---|---|---|---|
-| Trained to continue for 1 s | 1 | 0.9974 | 0 of 7 | 1.35 to 1.87 | none | 0 |
-| Trained to continue for 1 s | 2 | 0.9983 | 0 of 7 | 1.52 to 2.43 | none | 0 |
-| Trained to continue for 1 s | 3 | 0.9973 | 0 of 7 | 1.33 to 1.79 | none | 0 |
+| Trained to continue for 1 s | 1 | 0.9974 | 5.0 (2.0 to 6.0) | 0 of 7 | silent | none |
+| Trained to continue for 1 s | 2 | 0.9983 | 1.5 (1.0 to 6.5) | 0 of 7 | silent | none |
+| Trained to continue for 1 s | 3 | 0.9973 | 4.5 (2.5 to 6.0) | 0 of 7 | silent | none |
+| Trained to continue for 3 s | 1 | 1.0018 | 18.5 (12.0 to 300.0) | 1 of 7 | 7 | 1.65 |
+| Trained to continue for 3 s | 2 | 1.0012 | 30.5 (28.5 to 300.0) | 1 of 7 | 3, 5, 8 | 1.57 |
+| Trained to continue for 3 s | 3 | 1.0016 | 18.0 (14.0 to 300.0) | 1 of 7 | 7 | 2.44 |
+
+### E5: the least damped mode within 0.25 Hz of each tempo, medians over three networks
+
+| Training | Tempos | Mode found | Distance from the tempo (Hz) | Radius |
+|---|---|---|---|---|
+| Trained to continue for 1 s | trained | 21 of 21 | 0.047 | 0.9951 |
+| Trained to continue for 1 s | new | 22 of 24 | 0.157 | 0.9912 |
+| Trained to continue for 3 s | trained | 21 of 21 | 0.003 | 1.0000 |
+| Trained to continue for 3 s | new | 22 of 24 | 0.158 | 0.9908 |
+
+### E5: pulses at one trained tempo, cue for another, rhythm in the first 2 s after the pulses
+
+| Training | Trials | Follows the pulses | Follows the cue | Neither |
+|---|---|---|---|---|
+| Trained to continue for 1 s | 126 | 107 | 0 | 19 |
+| Trained to continue for 3 s | 126 | 122 | 1 | 3 |
 
 <!-- results:end -->
 
 ## Limitations
 
 - Three networks per beat experiment, one size (64 nodes), one damping, 5 ms steps.
+- The long runs after the pulses have no input noise. I have not tested whether noise makes
+  the tempo drift sooner.
+- The pulses already carry the tempo, so nothing in this task forces a network to use the
+  cue. A task where only the cue gives the tempo could well end differently.
 - A search from two starting points per cue can miss other attractors.
 - New tempos are less reliable than trained ones, and tempos outside the training range
   mostly fail.
