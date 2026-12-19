@@ -132,3 +132,25 @@ def test_clip_changes_training_only_when_gradients_are_larger(tmp_path, model):
     assert losses("high", "--clip", "1e6") == plain
     # AdamW ignores the overall scale of the gradient unless it gets close to its epsilon
     assert losses("low", "--clip", "1e-8") != plain
+
+
+def test_learning_rate_warms_up_and_ends_at_zero():
+    factors = [train_smnist.learning_rate_factor(step, 1000) for step in range(1001)]
+    assert factors[0] == pytest.approx(1 / 20) and factors[19] == factors[20] == 1
+    assert factors[510] == pytest.approx(0.5) and factors[1000] == pytest.approx(0, abs=1e-12)
+    assert all(a >= b for a, b in zip(factors[20:], factors[21:]))
+
+
+def test_learned_oscillators_move_and_the_test_set_is_left_alone(tmp_path):
+    common = ["--nodes", "6", "--synthetic", "--limit-train", "64", "--epochs", "2", "--batch-size", "32",
+              "--workers", "0", "--cosine", "--clip", "1", "--omega-spread", "2", "--skip-test"]
+    members = {}
+    for name, learn in (("fixed", ""), ("learned", "omega,gamma,alpha")):
+        train_smnist.main([*common, "--learn", learn, "--out", str(tmp_path / name)])
+        summary = json.loads((tmp_path / name / "summary.json").read_text())
+        assert summary["test_acc_mean"] is None and summary["best_val_acc_mean"] > 0
+        members[name] = summary["members"][0]
+    start = (2 * math.pi / train_smnist.omega_table([2 * math.pi / 28], 6, 2.0, 1))[0].tolist()
+    assert members["fixed"]["period_steps"] == pytest.approx(start, abs=1e-2)
+    assert members["learned"]["period_steps"] != pytest.approx(start, abs=1e-2)
+    assert members["fixed"]["damping"] == [pytest.approx(0.01)] * 6 != members["learned"]["damping"]
