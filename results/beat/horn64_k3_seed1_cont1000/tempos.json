@@ -1,0 +1,754 @@
+{
+  "trained_window_ms": 1000.0,
+  "long_window_ms": 5000.0,
+  "train_time_s": 956.4,
+  "members": [
+    {
+      "member": 0,
+      "best_step": 1650,
+      "val_continuation_mse": 0.004232369363307953,
+      "trained_window": [
+        {
+          "set": "train",
+          "target_hz": 2.0,
+          "produced_hz": 2.1277,
+          "beats": 3,
+          "last_beat_ms": 975.0,
+          "continuation_mse": 0.002743
+        },
+        {
+          "set": "train",
+          "target_hz": 3.0,
+          "produced_hz": 3.0303,
+          "beats": 4,
+          "last_beat_ms": 990.0,
+          "continuation_mse": 0.003113
+        },
+        {
+          "set": "train",
+          "target_hz": 4.0,
+          "produced_hz": 4.0816,
+          "beats": 3,
+          "last_beat_ms": 745.0,
+          "continuation_mse": 0.00341
+        },
+        {
+          "set": "train",
+          "target_hz": 5.0,
+          "produced_hz": 5.0,
+          "beats": 5,
+          "last_beat_ms": 800.0,
+          "continuation_mse": 0.003087
+        },
+        {
+          "set": "train",
+          "target_hz": 6.0,
+          "produced_hz": 5.9701,
+          "beats": 5,
+          "last_beat_ms": 835.0,
+          "continuation_mse": 0.005763
+        },
+        {
+          "set": "train",
+          "target_hz": 7.0,
+          "produced_hz": 7.0175,
+          "beats": 7,
+          "last_beat_ms": 855.0,
+          "continuation_mse": 0.003599
+        },
+        {
+          "set": "train",
+          "target_hz": 8.0,
+          "produced_hz": 8.0,
+          "beats": 8,
+          "last_beat_ms": 875.0,
+          "continuation_mse": 0.006192
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 2.5,
+          "produced_hz": 2.5157,
+          "beats": 3,
+          "last_beat_ms": 825.0,
+          "continuation_mse": 0.528353
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 3.5,
+          "produced_hz": 3.6145,
+          "beats": 4,
+          "last_beat_ms": 860.0,
+          "continuation_mse": 0.395042
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 4.5,
+          "produced_hz": 4.5802,
+          "beats": 4,
+          "last_beat_ms": 890.0,
+          "continuation_mse": 0.445748
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 5.5,
+          "produced_hz": 5.814,
+          "beats": 6,
+          "last_beat_ms": 910.0,
+          "continuation_mse": 0.466365
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 6.5,
+          "produced_hz": 7.1856,
+          "beats": 7,
+          "last_beat_ms": 925.0,
+          "continuation_mse": 0.428352
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 7.5,
+          "produced_hz": 7.6923,
+          "beats": 8,
+          "last_beat_ms": 950.0,
+          "continuation_mse": 0.459131
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 1.5,
+          "produced_hz": 4.6875,
+          "beats": 4,
+          "last_beat_ms": 655.0,
+          "continuation_mse": 0.339787
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 9.0,
+          "produced_hz": 8.7432,
+          "beats": 9,
+          "last_beat_ms": 925.0,
+          "continuation_mse": 0.13233
+        }
+      ],
+      "long_window": [
+        {
+          "set": "train",
+          "target_hz": 2.0,
+          "produced_hz": 3.719,
+          "beats": 19,
+          "last_beat_ms": 4875.0,
+          "continuation_mse": 0.097511
+        },
+        {
+          "set": "train",
+          "target_hz": 3.0,
+          "produced_hz": 2.9979,
+          "beats": 15,
+          "last_beat_ms": 4670.0,
+          "continuation_mse": 0.0485
+        },
+        {
+          "set": "train",
+          "target_hz": 4.0,
+          "produced_hz": 3.9301,
+          "beats": 19,
+          "last_beat_ms": 4835.0,
+          "continuation_mse": 0.086456
+        },
+        {
+          "set": "train",
+          "target_hz": 5.0,
+          "produced_hz": 5.0968,
+          "beats": 26,
+          "last_beat_ms": 4905.0,
+          "continuation_mse": 0.077877
+        },
+        {
+          "set": "train",
+          "target_hz": 6.0,
+          "produced_hz": 6.0021,
+          "beats": 29,
+          "last_beat_ms": 4830.0,
+          "continuation_mse": 0.062578
+        },
+        {
+          "set": "train",
+          "target_hz": 7.0,
+          "produced_hz": 7.014,
+          "beats": 36,
+          "last_beat_ms": 4990.0,
+          "continuation_mse": 0.080555
+        },
+        {
+          "set": "train",
+          "target_hz": 8.0,
+          "produced_hz": 7.9673,
+          "beats": 40,
+          "last_beat_ms": 4895.0,
+          "continuation_mse": 0.063684
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 2.5,
+          "produced_hz": 4.2901,
+          "beats": 22,
+          "last_beat_ms": 4925.0,
+          "continuation_mse": 0.201947
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 3.5,
+          "produced_hz": 3.4943,
+          "beats": 18,
+          "last_beat_ms": 4895.0,
+          "continuation_mse": 0.17918
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 4.5,
+          "produced_hz": 4.646,
+          "beats": 22,
+          "last_beat_ms": 4755.0,
+          "continuation_mse": 0.18921
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 5.5,
+          "produced_hz": 6.0104,
+          "beats": 30,
+          "last_beat_ms": 4875.0,
+          "continuation_mse": 0.194461
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 6.5,
+          "produced_hz": 6.192,
+          "beats": 31,
+          "last_beat_ms": 4935.0,
+          "continuation_mse": 0.183089
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 7.5,
+          "produced_hz": 7.551,
+          "beats": 38,
+          "last_beat_ms": 4940.0,
+          "continuation_mse": 0.191578
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 1.5,
+          "produced_hz": 3.2293,
+          "beats": 16,
+          "last_beat_ms": 4660.0,
+          "continuation_mse": 0.178112
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 9.0,
+          "produced_hz": 6.7141,
+          "beats": 34,
+          "last_beat_ms": 4925.0,
+          "continuation_mse": 0.136573
+        }
+      ]
+    },
+    {
+      "member": 1,
+      "best_step": 1800,
+      "val_continuation_mse": 0.00044427148532122374,
+      "trained_window": [
+        {
+          "set": "train",
+          "target_hz": 2.0,
+          "produced_hz": 2.0408,
+          "beats": 3,
+          "last_beat_ms": 985.0,
+          "continuation_mse": 0.000796
+        },
+        {
+          "set": "train",
+          "target_hz": 3.0,
+          "produced_hz": 3.0075,
+          "beats": 3,
+          "last_beat_ms": 665.0,
+          "continuation_mse": 0.000195
+        },
+        {
+          "set": "train",
+          "target_hz": 4.0,
+          "produced_hz": 4.0,
+          "beats": 4,
+          "last_beat_ms": 750.0,
+          "continuation_mse": 0.000212
+        },
+        {
+          "set": "train",
+          "target_hz": 5.0,
+          "produced_hz": 5.0,
+          "beats": 5,
+          "last_beat_ms": 800.0,
+          "continuation_mse": 0.000119
+        },
+        {
+          "set": "train",
+          "target_hz": 6.0,
+          "produced_hz": 5.988,
+          "beats": 6,
+          "last_beat_ms": 835.0,
+          "continuation_mse": 0.000129
+        },
+        {
+          "set": "train",
+          "target_hz": 7.0,
+          "produced_hz": 7.0175,
+          "beats": 7,
+          "last_beat_ms": 855.0,
+          "continuation_mse": 0.000124
+        },
+        {
+          "set": "train",
+          "target_hz": 8.0,
+          "produced_hz": 8.0,
+          "beats": 8,
+          "last_beat_ms": 875.0,
+          "continuation_mse": 0.000115
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 2.5,
+          "produced_hz": 5.0633,
+          "beats": 5,
+          "last_beat_ms": 810.0,
+          "continuation_mse": 0.329787
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 3.5,
+          "produced_hz": 3.5928,
+          "beats": 4,
+          "last_beat_ms": 860.0,
+          "continuation_mse": 0.434617
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 4.5,
+          "produced_hz": 4.5113,
+          "beats": 4,
+          "last_beat_ms": 890.0,
+          "continuation_mse": 0.563944
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 5.5,
+          "produced_hz": 5.5944,
+          "beats": 5,
+          "last_beat_ms": 910.0,
+          "continuation_mse": 0.549973
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 6.5,
+          "produced_hz": 6.4516,
+          "beats": 6,
+          "last_beat_ms": 930.0,
+          "continuation_mse": 0.514992
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 7.5,
+          "produced_hz": 7.4534,
+          "beats": 7,
+          "last_beat_ms": 945.0,
+          "continuation_mse": 0.488177
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 1.5,
+          "produced_hz": 3.252,
+          "beats": 3,
+          "last_beat_ms": 665.0,
+          "continuation_mse": 0.559427
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 9.0,
+          "produced_hz": 8.9888,
+          "beats": 9,
+          "last_beat_ms": 910.0,
+          "continuation_mse": 0.146611
+        }
+      ],
+      "long_window": [
+        {
+          "set": "train",
+          "target_hz": 2.0,
+          "produced_hz": 2.0089,
+          "beats": 10,
+          "last_beat_ms": 4485.0,
+          "continuation_mse": 0.073139
+        },
+        {
+          "set": "train",
+          "target_hz": 3.0,
+          "produced_hz": 3.4448,
+          "beats": 18,
+          "last_beat_ms": 4935.0,
+          "continuation_mse": 0.070752
+        },
+        {
+          "set": "train",
+          "target_hz": 4.0,
+          "produced_hz": 4.2596,
+          "beats": 22,
+          "last_beat_ms": 4930.0,
+          "continuation_mse": 0.134667
+        },
+        {
+          "set": "train",
+          "target_hz": 5.0,
+          "produced_hz": 6.0181,
+          "beats": 31,
+          "last_beat_ms": 4985.0,
+          "continuation_mse": 0.099841
+        },
+        {
+          "set": "train",
+          "target_hz": 6.0,
+          "produced_hz": 5.9244,
+          "beats": 30,
+          "last_beat_ms": 4895.0,
+          "continuation_mse": 0.09432
+        },
+        {
+          "set": "train",
+          "target_hz": 7.0,
+          "produced_hz": 7.1283,
+          "beats": 36,
+          "last_beat_ms": 4910.0,
+          "continuation_mse": 0.101222
+        },
+        {
+          "set": "train",
+          "target_hz": 8.0,
+          "produced_hz": 8.3333,
+          "beats": 42,
+          "last_beat_ms": 4920.0,
+          "continuation_mse": 0.104639
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 2.5,
+          "produced_hz": 2.6694,
+          "beats": 14,
+          "last_beat_ms": 4890.0,
+          "continuation_mse": 0.183796
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 3.5,
+          "produced_hz": 3.4729,
+          "beats": 18,
+          "last_beat_ms": 4920.0,
+          "continuation_mse": 0.233597
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 4.5,
+          "produced_hz": 6.3694,
+          "beats": 31,
+          "last_beat_ms": 4935.0,
+          "continuation_mse": 0.230567
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 5.5,
+          "produced_hz": 3.8585,
+          "beats": 19,
+          "last_beat_ms": 4860.0,
+          "continuation_mse": 0.214642
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 6.5,
+          "produced_hz": 5.4336,
+          "beats": 27,
+          "last_beat_ms": 4940.0,
+          "continuation_mse": 0.205033
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 7.5,
+          "produced_hz": 7.4766,
+          "beats": 37,
+          "last_beat_ms": 4955.0,
+          "continuation_mse": 0.195371
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 1.5,
+          "produced_hz": 2.8729,
+          "beats": 14,
+          "last_beat_ms": 4575.0,
+          "continuation_mse": 0.28922
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 9.0,
+          "produced_hz": 8.9522,
+          "beats": 45,
+          "last_beat_ms": 4935.0,
+          "continuation_mse": 0.126188
+        }
+      ]
+    },
+    {
+      "member": 2,
+      "best_step": 900,
+      "val_continuation_mse": 0.0006223193486221135,
+      "trained_window": [
+        {
+          "set": "train",
+          "target_hz": 2.0,
+          "produced_hz": 2.0619,
+          "beats": 3,
+          "last_beat_ms": 985.0,
+          "continuation_mse": 0.000717
+        },
+        {
+          "set": "train",
+          "target_hz": 3.0,
+          "produced_hz": 2.9851,
+          "beats": 3,
+          "last_beat_ms": 670.0,
+          "continuation_mse": 0.000372
+        },
+        {
+          "set": "train",
+          "target_hz": 4.0,
+          "produced_hz": 3.9735,
+          "beats": 4,
+          "last_beat_ms": 755.0,
+          "continuation_mse": 0.000565
+        },
+        {
+          "set": "train",
+          "target_hz": 5.0,
+          "produced_hz": 5.0,
+          "beats": 5,
+          "last_beat_ms": 800.0,
+          "continuation_mse": 0.000579
+        },
+        {
+          "set": "train",
+          "target_hz": 6.0,
+          "produced_hz": 5.988,
+          "beats": 6,
+          "last_beat_ms": 835.0,
+          "continuation_mse": 0.00037
+        },
+        {
+          "set": "train",
+          "target_hz": 7.0,
+          "produced_hz": 6.9767,
+          "beats": 7,
+          "last_beat_ms": 860.0,
+          "continuation_mse": 0.000202
+        },
+        {
+          "set": "train",
+          "target_hz": 8.0,
+          "produced_hz": 8.0,
+          "beats": 8,
+          "last_beat_ms": 875.0,
+          "continuation_mse": 0.000327
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 2.5,
+          "produced_hz": 3.1579,
+          "beats": 4,
+          "last_beat_ms": 990.0,
+          "continuation_mse": 0.476305
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 3.5,
+          "produced_hz": 5.2632,
+          "beats": 4,
+          "last_beat_ms": 860.0,
+          "continuation_mse": 0.333503
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 4.5,
+          "produced_hz": 4.5455,
+          "beats": 4,
+          "last_beat_ms": 900.0,
+          "continuation_mse": 0.441988
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 5.5,
+          "produced_hz": 5.4422,
+          "beats": 5,
+          "last_beat_ms": 935.0,
+          "continuation_mse": 0.511619
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 6.5,
+          "produced_hz": 6.2893,
+          "beats": 6,
+          "last_beat_ms": 935.0,
+          "continuation_mse": 0.609342
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 7.5,
+          "produced_hz": 7.2727,
+          "beats": 7,
+          "last_beat_ms": 950.0,
+          "continuation_mse": 0.464988
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 1.5,
+          "produced_hz": 4.3716,
+          "beats": 5,
+          "last_beat_ms": 985.0,
+          "continuation_mse": 0.30329
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 9.0,
+          "produced_hz": 8.8889,
+          "beats": 9,
+          "last_beat_ms": 915.0,
+          "continuation_mse": 0.136949
+        }
+      ],
+      "long_window": [
+        {
+          "set": "train",
+          "target_hz": 2.0,
+          "produced_hz": 2.1954,
+          "beats": 11,
+          "last_beat_ms": 4570.0,
+          "continuation_mse": 0.047402
+        },
+        {
+          "set": "train",
+          "target_hz": 3.0,
+          "produced_hz": 2.9661,
+          "beats": 15,
+          "last_beat_ms": 4720.0,
+          "continuation_mse": 0.061154
+        },
+        {
+          "set": "train",
+          "target_hz": 4.0,
+          "produced_hz": 4.6465,
+          "beats": 24,
+          "last_beat_ms": 4950.0,
+          "continuation_mse": 0.07566
+        },
+        {
+          "set": "train",
+          "target_hz": 5.0,
+          "produced_hz": 6.8479,
+          "beats": 35,
+          "last_beat_ms": 4965.0,
+          "continuation_mse": 0.087329
+        },
+        {
+          "set": "train",
+          "target_hz": 6.0,
+          "produced_hz": 6.2893,
+          "beats": 31,
+          "last_beat_ms": 4770.0,
+          "continuation_mse": 0.075215
+        },
+        {
+          "set": "train",
+          "target_hz": 7.0,
+          "produced_hz": 7.0994,
+          "beats": 36,
+          "last_beat_ms": 4930.0,
+          "continuation_mse": 0.068854
+        },
+        {
+          "set": "train",
+          "target_hz": 8.0,
+          "produced_hz": 7.9268,
+          "beats": 40,
+          "last_beat_ms": 4920.0,
+          "continuation_mse": 0.078742
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 2.5,
+          "produced_hz": 3.6585,
+          "beats": 19,
+          "last_beat_ms": 4960.0,
+          "continuation_mse": 0.195407
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 3.5,
+          "produced_hz": 4.9251,
+          "beats": 24,
+          "last_beat_ms": 4960.0,
+          "continuation_mse": 0.174816
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 4.5,
+          "produced_hz": 3.8217,
+          "beats": 19,
+          "last_beat_ms": 4950.0,
+          "continuation_mse": 0.189021
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 5.5,
+          "produced_hz": 6.9694,
+          "beats": 34,
+          "last_beat_ms": 4935.0,
+          "continuation_mse": 0.193096
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 6.5,
+          "produced_hz": 5.8212,
+          "beats": 29,
+          "last_beat_ms": 4950.0,
+          "continuation_mse": 0.212635
+        },
+        {
+          "set": "interpolation",
+          "target_hz": 7.5,
+          "produced_hz": 7.4611,
+          "beats": 37,
+          "last_beat_ms": 4950.0,
+          "continuation_mse": 0.185862
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 1.5,
+          "produced_hz": 3.2538,
+          "beats": 16,
+          "last_beat_ms": 4680.0,
+          "continuation_mse": 0.16684
+        },
+        {
+          "set": "extrapolation",
+          "target_hz": 9.0,
+          "produced_hz": 8.5106,
+          "beats": 43,
+          "last_beat_ms": 4950.0,
+          "continuation_mse": 0.147156
+        }
+      ]
+    }
+  ]
+}
