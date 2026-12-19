@@ -127,18 +127,22 @@ def beat_batch(tempos_hz: Sequence[float], reps: int, cfg: BeatConfig = BeatConf
     return u, target, tempos.float()
 
 
+def beat_peaks(signal: torch.Tensor, cfg: BeatConfig, threshold: float = 0.5) -> list[int]:
+    """Steps of the continuation phase where one readout [T] has a peak above the threshold."""
+    s = signal.detach().cpu()
+    return [t for t in range(max(cfg.sync_steps, 1), len(s) - 1)
+            if s[t] >= s[t - 1] and s[t] > s[t + 1] and s[t] > threshold]
+
+
 def produced_tempo(output: torch.Tensor, cfg: BeatConfig, threshold: float = 0.5) -> torch.Tensor:
     """Tempo (Hz) the network produces in the continuation phase, from its mean inter-peak interval.
 
     output: [T, B] readout. Returns [B] tempos, NaN where fewer than two peaks occur.
     """
-    out = output[cfg.sync_steps:].detach().cpu()
-    T, B = out.shape
-    tempos = torch.full((B,), float("nan"))
-    for b in range(B):
-        s = out[:, b]
-        peaks = [t for t in range(1, T - 1) if s[t] >= s[t - 1] and s[t] > s[t + 1] and s[t] > threshold]
+    tempos = torch.full((output.shape[1],), float("nan"))
+    for b in range(output.shape[1]):
+        peaks = beat_peaks(output[:, b], cfg, threshold)
         if len(peaks) >= 2:
-            ipi_ms = (peaks[-1] - peaks[0]) / (len(peaks) - 1) * cfg.dt_ms
-            tempos[b] = 1000.0 / ipi_ms
+            interval_ms = (peaks[-1] - peaks[0]) / (len(peaks) - 1) * cfg.dt_ms
+            tempos[b] = 1000.0 / interval_ms
     return tempos

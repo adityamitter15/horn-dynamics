@@ -6,7 +6,7 @@ import pytest
 import torch
 
 from horndyn.tasks import (EXTRAP_TEMPOS_HZ, INTERP_TEMPOS_HZ, TRAIN_TEMPOS_HZ, BeatConfig,
-                           beat_batch, pixel_permutation, produced_tempo, synthetic_smnist,
+                           beat_batch, beat_peaks, pixel_permutation, produced_tempo, synthetic_smnist,
                            synthetic_splits, to_sequence)
 
 CFG = BeatConfig()
@@ -91,13 +91,19 @@ def test_produced_tempo_of_a_clean_sinusoid(tempo):
     assert measured.item() == pytest.approx(tempo, rel=0.03)
 
 
-def test_produced_tempo_needs_a_long_enough_window_for_slow_tempos():
+def test_produced_tempo_counts_a_beat_on_the_first_continuation_step():
     _, target, _ = beat_batch([2.0], reps=1, cfg=CFG, noise=0.0)
-    assert math.isnan(produced_tempo(target[..., 0], CFG).item())  # one peak in one second
+    assert beat_peaks(target[:, 0, 0], CFG) == [200, 300]  # 1.0 s and 1.5 s
+    assert produced_tempo(target[..., 0], CFG).item() == pytest.approx(2.0)
 
-    long_cfg = BeatConfig(trial_ms=4000.0)
-    _, target, _ = beat_batch([2.0], reps=1, cfg=long_cfg, noise=0.0)
-    assert produced_tempo(target[..., 0], long_cfg).item() == pytest.approx(2.0, rel=0.01)
+
+def test_produced_tempo_needs_two_beats():
+    _, target, _ = beat_batch([1.5], reps=1, cfg=CFG, noise=0.0)
+    assert math.isnan(produced_tempo(target[..., 0], CFG).item())  # only the beat at 1.33 s
+
+    long_cfg = BeatConfig(trial_ms=5000.0)
+    _, target, _ = beat_batch([1.5], reps=1, cfg=long_cfg, noise=0.0)
+    assert produced_tempo(target[..., 0], long_cfg).item() == pytest.approx(1.5, rel=0.01)
 
 
 def test_produced_tempo_is_nan_without_beats():
