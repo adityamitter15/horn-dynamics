@@ -22,6 +22,7 @@ Reads model.pt and writes analysis.json to the same folder, for every member:
     crossings     cues from 0 to --crossing-max where the spectral radius passes through 1
     beats         per tempo: size and frequency over time, how long the tempo is kept, the
                   fitted decay time, and the least damped mode within 0.25 Hz of the tempo
+    conflict      pulses at one training tempo with the cue for another: which one is followed
     nodes         per training tempo: how much each node contributes to the beat
     eigenvalues   at a few cues, for plotting
     traces        readout at a few tempos, for plotting
@@ -70,6 +71,14 @@ def run_trial(net, cfg, tempos, continuation_s, keep_x=False):
     u, _, _ = beat_batch(tempos, 1, long_cfg, noise=0.0)
     out, xs = D.simulate(net, u[-1], len(u), x0_scale=0.0, u_seq=u, keep_x=keep_x)
     return out[..., 0], xs
+
+
+def conflict_inputs(cfg, pairs):
+    """Noise-free inputs [T, B, 2]: pulses at the first tempo of each pair, the cue for the second."""
+    long_cfg = replace(cfg, trial_ms=cfg.sync_ms + 1000 * TEMPO_WINDOW_S)
+    u, _, _ = beat_batch([pulses for pulses, _ in pairs], 1, long_cfg, noise=0.0)
+    u[..., 1] = torch.tensor([cfg.cue(cue) for _, cue in pairs])
+    return u
 
 
 def late_oscillation(signal, dt_s, seconds=5.0):
@@ -140,6 +149,13 @@ def analyse_member(net, cfg, cues, seconds, crossing_max=3.0):
             "sizes": [finite(v, 4) for v in sizes[:, i]],
             "hz": [None if size < PERSISTS_ABOVE else finite(f, 2) for f, size in zip(hz, window_sizes)]})
 
+    # ---- pulses and cue that disagree: the rhythm in the first window after the pulses
+    pairs = [(pulses, cue) for pulses in TRAIN_TEMPOS_HZ for cue in TRAIN_TEMPOS_HZ if pulses != cue]
+    u = conflict_inputs(cfg, pairs)
+    mixed, _ = D.simulate(net, u[-1], len(u), x0_scale=0.0, u_seq=u, keep_x=False)
+    conflict = [{"pulses_hz": pulses, "cue_hz": cue, "hz": finite(D.dominant_frequency(mixed[start:, i, 0], dt), 3)}
+                for i, (pulses, cue) in enumerate(pairs)]
+
     # ---- which nodes carry the beat in the first second after the pulses
     short, xs = run_trial(net, cfg, TRAIN_TEMPOS_HZ, 6, keep_x=True)
     one_second = xs[start:start + int(1 / dt)]
@@ -161,7 +177,7 @@ def analyse_member(net, cfg, cues, seconds, crossing_max=3.0):
                                             if cfg.cue(min(TRAIN_TEMPOS_HZ)) - 1e-9 <= r["cue"]
                                             <= cfg.cue(max(TRAIN_TEMPOS_HZ)) + 1e-9),
         "crossings": D.radius_crossings(net, drive, [0.05 * i for i in range(int(round(crossing_max / 0.05)) + 1)], dt),
-        "sweep": sweep, "beats": beats,
+        "sweep": sweep, "beats": beats, "conflict": conflict,
         "nodes": {"natural_hz": [finite(w / (2 * math.pi * dt)) for w in net.omega.tolist()],
                   "share": {f"{t:g}": [finite(v) for v in share[i]] for i, t in enumerate(TRAIN_TEMPOS_HZ)}},
         "eigenvalues": eigenvalues, "traces": traces}
@@ -197,6 +213,9 @@ def main(argv=None):
                    else f"fades, decay time {d['fitted_decay_s']:.2f} s")
             mode = "none" if d["mode_at_tempo"] is None else "{:.2f} Hz, radius {:.5f}".format(*d["mode_at_tempo"])
             print(f"  {d['tempo_hz']:g} Hz ({d['set']}): tempo kept {kept}, {end}, mode {mode}", flush=True)
+        for name in ("pulses_hz", "cue_hz"):
+            follows = sum(abs(c["hz"] - c[name]) <= TEMPO_TOLERANCE_HZ for c in result["conflict"])
+            print(f"  conflict: follows {name[:-3]} in {follows} of {len(result['conflict'])} trials")
     (run / "analysis.json").write_text(json.dumps({
         "git_commit": git_commit(), "dt_ms": cfg.dt_ms, "sync_ms": cfg.sync_ms,
         "seconds_followed": args.seconds, "window_s": WINDOW_S, "persists_above": PERSISTS_ABOVE,

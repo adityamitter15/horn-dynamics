@@ -12,7 +12,7 @@ import torch
 
 from horndyn import dynamics as D
 from horndyn.model import HORN
-from horndyn.tasks import BeatConfig
+from horndyn.tasks import BeatConfig, beat_batch
 from horndyn.training import save_horn
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "analyse_beat.py"
@@ -112,3 +112,12 @@ def test_tempo_tracking_sees_a_beat_change_tempo():
     assert analyse_beat.kept_for(centres, hz, sizes, 7.0) == pytest.approx(1.0)
     assert analyse_beat.kept_for(centres[:10], hz[:10], sizes[:10], 3.0) is None
     assert analyse_beat.kept_for(centres, hz, sizes * 0.01, 3.0) == pytest.approx(1.0)
+
+
+def test_conflict_trials_mix_the_pulses_of_one_tempo_with_the_cue_of_another():
+    cfg = BeatConfig()
+    u = analyse_beat.conflict_inputs(cfg, [(3.0, 7.0), (8.0, 2.0)])
+    threes, _, _ = beat_batch([3.0], 1, cfg, noise=0.0)
+    assert torch.equal(u[:cfg.sync_steps, 0, 0], threes[:cfg.sync_steps, 0, 0])
+    assert u[:, 0, 0].sum() != u[:, 1, 0].sum()  # 3 Hz and 8 Hz pulses differ
+    assert torch.allclose(u[:, 0, 1], torch.tensor(0.7)) and torch.allclose(u[:, 1, 1], torch.tensor(0.2))

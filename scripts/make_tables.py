@@ -132,6 +132,19 @@ def beat_modes(results):
         ["Training", "Tempos", "Mode found", "Distance from the tempo (Hz)", "Radius"], rows)
 
 
+def beat_conflict(results):
+    rows = []
+    for label, _, analysis in beat_runs(results):
+        trials = [c for m in analysis["members"] for c in m["conflict"]]
+        near = analysis["tempo_tolerance_hz"]
+        pulses = sum(abs(c["hz"] - c["pulses_hz"]) <= near for c in trials)
+        cue = sum(abs(c["hz"] - c["cue_hz"]) <= near for c in trials)
+        rows.append([label.capitalize(), len(trials), pulses, cue, len(trials) - pulses - cue])
+    seconds = beat_runs(results)[0][2]["tempo_window_s"]
+    return (f"E5: pulses at one trained tempo, cue for another, rhythm in the first {seconds:g} s after the pulses",
+            table(["Training", "Trials", "Follows the pulses", "Follows the cue", "Neither"], rows))
+
+
 def update_readme(readme, text):
     """Replace what is between the two marker comments with the tables."""
     start, end = "<!-- results:start -->", "<!-- results:end -->"
@@ -140,7 +153,7 @@ def update_readme(readme, text):
     readme.write_text(before + start + "\n\n" + text + "\n" + end + rest.split(end)[1])
 
 
-TABLES = [parity, step_times, two_gpus, smnist, beat_tempo, beat_mechanism, beat_modes]
+TABLES = [parity, step_times, two_gpus, smnist, beat_tempo, beat_mechanism, beat_modes, beat_conflict]
 
 
 def main(argv=None):
