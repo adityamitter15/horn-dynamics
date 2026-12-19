@@ -100,6 +100,66 @@ def smnist_tuned(results):
         ["Model", "Learning rate", "Seeds", "Best validation", "Test", "Chosen on validation"], rows)
 
 
+def study_runs(results, stage):
+    """Finished runs of one stage of study_smnist.py: [(model, settings, folder)]."""
+    runs = []
+    for model, name in (("HORN", "study"), ("GRU", "study_gru"), ("LSTM", "study_lstm")):
+        for path in sorted((results / name / stage).glob("*/summary.json")):
+            runs.append((model, read_json(path.with_name("settings.json")), path.parent))
+    if not runs:
+        raise Missing(results / "study" / stage)
+    return runs
+
+
+def best_val(folder):
+    return max(row["val_acc"][0] for row in read_log(folder))
+
+
+def study_screen(results):
+    """What each change to the oscillators does, with the best learning rate and damping for each row."""
+    groups = {}
+    for model, s, folder in study_runs(results, "screen"):
+        if model == "HORN":
+            groups.setdefault((s["spread"], bool(s["learn"])), []).append((best_val(folder), s["lr"], s["gamma"]))
+    rows = []
+    for (spread, learned), found in sorted(groups.items()):
+        acc, lr, gamma = max(found)
+        periods = "all 28 steps" if spread == 1 else f"{28 / spread:g} to {28 * spread:g} steps"
+        rows.append([periods, "learned" if learned else "fixed", len(found), f"{acc:.4f}", f"{lr:g}", f"{gamma:g}"])
+    return "Study, stage 1: best validation accuracy by kind of oscillator, 94 nodes, 8 epochs, one seed", table(
+        ["Periods at the start", "Period, damping, gain", "Settings tried", "Best validation", "Learning rate", "Damping"],
+        rows)
+
+
+def describe(model, s):
+    if model == "HORN":
+        return f"spread {s['spread']:g}, {'learned' if s['learn'] else 'fixed'}, damping {s['gamma']:g}, lr {s['lr']:g}"
+    return f"{'long-memory' if s['long_memory'] else 'default'} start, lr {s['lr']:g}"
+
+
+def study_confirm(results):
+    groups = {}
+    for model, s, folder in study_runs(results, "confirm"):
+        groups.setdefault((model, describe(model, s), s["epochs"]), []).append(best_val(folder))
+    order = sorted(groups.items(), key=lambda item: (("HORN", "GRU", "LSTM").index(item[0][0]), -statistics.mean(item[1])))
+    return "Study, stage 2: the best settings again, about 10k parameters", table(
+        ["Model", "Settings", "Epochs", "Seeds", "Best validation"],
+        [[model, text, epochs, len(acc), mean_sd(acc, 4)] for (model, text, epochs), acc in order])
+
+
+def study_final(results):
+    groups = {}
+    for model, s, folder in study_runs(results, "final"):
+        config, member = read_json(folder / "config.json"), read_json(folder / "summary.json")["members"][0]
+        groups.setdefault((config["params_per_model"], f"{model}-{s['nodes']}", s["epochs"]), []).append(
+            ([row["val_acc"][0] for row in read_log(folder)], member["test_acc"]))
+    rows = [[name, params, epochs, len(found), mean_sd([val[0] for val, _ in found], 4),
+             mean_sd([max(val) for val, _ in found], 4), mean_sd([test for _, test in found], 4)]
+            for (params, name, epochs), found in sorted(groups.items())]
+    return "Study, stage 3: the chosen settings with new seeds, scored once on the test set", table(
+        ["Model", "Parameters", "Epochs", "Seeds", "Validation, epoch 1", "Best validation", "Test"], rows)
+
+
 def beat_tempo(results):
     rows = []
     for label, tempos, _ in beat_runs(results):
@@ -172,7 +232,8 @@ def update_readme(readme, text):
     readme.write_text(before + start + "\n\n" + text + "\n" + end + rest.split(end)[1])
 
 
-TABLES = [parity, step_times, two_gpus, smnist, smnist_tuned, beat_tempo, beat_mechanism, beat_modes, beat_conflict]
+TABLES = [parity, step_times, two_gpus, smnist, smnist_tuned, study_screen, study_confirm, study_final,
+          beat_tempo, beat_mechanism, beat_modes, beat_conflict]
 
 
 def main(argv=None):

@@ -75,3 +75,32 @@ def test_tuned_baselines_are_chosen_on_validation_not_on_test(tmp_path):
     assert "| GRU | 0.001 | 2 | 0.800 ± 0.000 | 0.500 ± 0.000 | yes |" in body
     assert "| GRU | 0.01 | 2 | 0.600 ± 0.000 | 0.900 ± 0.000 |  |" in body
     assert "LSTM" not in body
+
+
+def write_study_run(tmp_path, study, stage, settings, seed, val_acc, test_acc=None, params=10000):
+    folder = tmp_path / study / stage / f"run{len(list((tmp_path / study).glob('*/*')))}_seed{seed}"
+    write_run(folder, [[acc] for acc in val_acc], [test_acc], settings["nodes"], params)
+    (folder / "settings.json").write_text(json.dumps(settings))
+
+
+def test_study_tables(tmp_path):
+    horn = dict(nodes=94, learn="", spread=1, gamma=0.01, lr=0.01, epochs=2)
+    wide = {**horn, "spread": 4, "learn": "omega"}
+    lstm = dict(nodes=47, long_memory=True, lr=0.01, epochs=2)
+    write_study_run(tmp_path, "study", "screen", horn, 1, [0.5, 0.6])
+    write_study_run(tmp_path, "study", "screen", {**horn, "lr": 0.003}, 1, [0.4, 0.3])
+    write_study_run(tmp_path, "study", "screen", wide, 1, [0.9, 0.8])
+    write_study_run(tmp_path, "study_lstm", "screen", lstm, 1, [0.9, 0.95])  # not a HORN, so not in the first table
+    body = make_tables.study_screen(tmp_path)[1]
+    assert "| all 28 steps | fixed | 2 | 0.6000 | 0.01 | 0.01 |" in body
+    assert "| 7 to 112 steps | learned | 1 | 0.9000 | 0.01 | 0.01 |" in body
+    assert len(body.splitlines()) == 4
+
+    for seed, shift in ((1, 0.0), (2, 0.02)):
+        write_study_run(tmp_path, "study", "confirm", wide, seed, [0.7, 0.8 + shift])
+        write_study_run(tmp_path, "study", "final", wide, seed, [0.7, 0.8 + shift], 0.75 + shift, 10350)
+        write_study_run(tmp_path, "study_lstm", "final", lstm, seed, [0.2, 0.9], 0.85, 9974)
+    assert "| HORN | spread 4, learned, damping 0.01, lr 0.01 | 2 | 2 | 0.8100 ± 0.0141 |" in make_tables.study_confirm(tmp_path)[1]
+    body = make_tables.study_final(tmp_path)[1]
+    assert "| HORN-94 | 10350 | 2 | 2 | 0.7000 ± 0.0000 | 0.8100 ± 0.0141 | 0.7600 ± 0.0141 |" in body
+    assert "| LSTM-47 | 9974 | 2 | 2 | 0.2000 ± 0.0000 | 0.9000 ± 0.0000 | 0.8500 ± 0.0000 |" in body
