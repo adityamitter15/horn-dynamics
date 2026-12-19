@@ -81,6 +81,25 @@ def smnist(results):
         ["Model", "Parameters"] + [f"Validation, epoch {e}" for e in epochs] + ["Test"], rows)
 
 
+def smnist_tuned(results):
+    """GRU and LSTM by learning rate, with gradient clipping. The choice uses validation accuracy only."""
+    runs = {}
+    for folder in sorted((results / "e3_tuned").glob("*_seed*")):
+        if (folder / "summary.json").is_file():
+            args = read_json(folder / "config.json")["args"]
+            best_val = max(row["val_acc"][0] for row in read_log(folder))
+            test = read_json(folder / "summary.json")["members"][0]["test_acc"]
+            runs.setdefault((args["model"], args["lr"]), []).append((best_val, test))
+    if not runs:
+        raise Missing(results / "e3_tuned")
+    chosen = {model: max((key for key in runs if key[0] == model), key=lambda key: statistics.mean(v for v, _ in runs[key]))
+              for model in sorted({model for model, _ in runs})}
+    rows = [[model.upper(), f"{lr:g}", len(found), mean_sd([v for v, _ in found]), mean_sd([t for _, t in found]),
+             "yes" if chosen[model] == (model, lr) else ""] for (model, lr), found in sorted(runs.items())]
+    return "E3: GRU and LSTM with gradient clipping at norm 1, by learning rate, 10 epochs", table(
+        ["Model", "Learning rate", "Seeds", "Best validation", "Test", "Chosen on validation"], rows)
+
+
 def beat_tempo(results):
     rows = []
     for label, tempos, _ in beat_runs(results):
@@ -153,7 +172,7 @@ def update_readme(readme, text):
     readme.write_text(before + start + "\n\n" + text + "\n" + end + rest.split(end)[1])
 
 
-TABLES = [parity, step_times, two_gpus, smnist, beat_tempo, beat_mechanism, beat_modes, beat_conflict]
+TABLES = [parity, step_times, two_gpus, smnist, smnist_tuned, beat_tempo, beat_mechanism, beat_modes, beat_conflict]
 
 
 def main(argv=None):
