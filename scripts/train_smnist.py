@@ -29,7 +29,6 @@ import math
 import os
 import platform
 import statistics
-import subprocess
 import sys
 import time
 from contextlib import nullcontext
@@ -47,6 +46,7 @@ sys.path.insert(0, str(REPO))  # so the script runs from a fresh clone without i
 
 from horndyn.model import MATCHED_SIZES, build_model, count_params  # noqa: E402
 from horndyn.tasks import mnist_splits, pixel_permutation, synthetic_splits, to_sequence  # noqa: E402
+from horndyn.training import fmt_time, git_commit, keep_member, parse_list  # noqa: E402
 
 DEFAULT_OMEGA = 2 * math.pi / 28
 
@@ -90,10 +90,6 @@ def parse_args(argv=None):
 # ---------------------------------------------------------------- settings
 
 
-def parse_list(text) -> list[float]:
-    return [float(v) for v in str(text).split(",")]
-
-
 def member_settings(args):
     """Ensemble size and the omega, gamma and alpha of each member (lists of length K)."""
     omega, gamma, alpha = parse_list(args.omega), parse_list(args.gamma), parse_list(args.alpha)
@@ -130,14 +126,6 @@ def run_name(args, n_hidden, k) -> str:
     if args.synthetic:
         name += "_synthetic"
     return name
-
-
-def git_commit() -> str:
-    try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, capture_output=True,
-                              text=True, check=True).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return "unknown"
 
 
 # ---------------------------------------------------------------- processes and data
@@ -216,11 +204,6 @@ def sync(device):
         torch.cuda.synchronize(device)
 
 
-def fmt_time(seconds: float) -> str:
-    m, s = divmod(int(round(seconds)), 60)
-    return f"{m // 60}:{m % 60:02d}:{s:02d}" if m >= 60 else f"{m}:{s:02d}"
-
-
 def train_epoch(net, loader, opt, scaler, perm, device, args, epoch, rank, world, k):
     """One pass over the training set. Returns the mean training loss of each member [K]."""
     net.train()
@@ -278,15 +261,6 @@ def evaluate(model, loader, perm, device, args, world, k):
         for t in (correct, loss_sum, count):
             dist.all_reduce(t)
     return (correct / count).tolist(), (loss_sum / count).tolist()
-
-
-def keep_member(best_state, model, m, k):
-    """Store member m's current parameters in best_state."""
-    for name, t in model.state_dict().items():
-        if k == 1:
-            best_state[name] = t.detach().clone()
-        else:
-            best_state[name][m] = t[m].detach()
 
 
 def peak_memory_mb(device, world):
