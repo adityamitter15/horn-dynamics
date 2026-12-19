@@ -29,7 +29,7 @@ fixed point is unstable at every cue in the training range, and after 300 s they
 still oscillating. But each network holds only one of its seven tempos that long. The others
 last 12 to 82 s, and then the network falls into a rhythm of its own. In two of the three
 networks that is 7 Hz, whatever the cue says. The size of the beat alone hides this: after
-30 s every one of these beats is still large.
+30 s even the weakest of them still has 0.3 of the size of the target beat.
 
 The eigenvalues show where the beat comes from. The 3 s networks have a lightly damped or
 slowly growing mode at each of the seven training tempos, at most 0.03 Hz away from it, with
