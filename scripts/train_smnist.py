@@ -46,7 +46,7 @@ sys.path.insert(0, str(REPO))  # so the script runs from a fresh clone without i
 
 from horndyn.model import MATCHED_SIZES, build_model, count_params  # noqa: E402
 from horndyn.tasks import mnist_splits, pixel_permutation, synthetic_splits, to_sequence  # noqa: E402
-from horndyn.training import fmt_time, git_commit, keep_member, parse_list  # noqa: E402
+from horndyn.training import clip_by_member, fmt_time, git_commit, keep_member, parse_list  # noqa: E402
 
 DEFAULT_OMEGA = 2 * math.pi / 28
 
@@ -75,6 +75,7 @@ def parse_args(argv=None):
     p.add_argument("--batch-size", type=int, default=64, help="global batch, split across processes")
     p.add_argument("--eval-batch-size", type=int, default=500)
     p.add_argument("--lr", type=float, default=0.01)
+    p.add_argument("--clip", type=float, help="clip the gradient norm of each model (default: no clipping)")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--amp", action="store_true",
                    help="mixed precision (float16 on GPU, bfloat16 on CPU); the oscillator state stays float32")
@@ -221,6 +222,12 @@ def train_epoch(net, loader, opt, scaler, perm, device, args, epoch, rank, world
         # Members share no parameters and AdamW is elementwise, so the sum trains
         # K independent models (see tests/test_model.py).
         scaler.scale(losses.sum()).backward()
+        if args.clip:
+            scaler.unscale_(opt)
+            if args.model == "horn":
+                clip_by_member(net, args.clip)
+            else:
+                torch.nn.utils.clip_grad_norm_(net.parameters(), args.clip)
         scaler.step(opt)
         scaler.update()
         loss_sum += losses.detach()

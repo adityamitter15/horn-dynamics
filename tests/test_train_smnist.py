@@ -118,3 +118,17 @@ def test_two_process_run_matches_one_process_run(one_process_run, tmp_path):
     test_one = [m["test_acc"] for m in json.loads((one / "summary.json").read_text())["members"]]
     test_two = [m["test_acc"] for m in json.loads((two / "summary.json").read_text())["members"]]
     assert test_one == test_two
+
+
+@pytest.mark.parametrize("model", ["horn", "gru"])
+def test_clip_changes_training_only_when_gradients_are_larger(tmp_path, model):
+    def losses(name, *extra):
+        argv = ["--model", model, "--nodes", "6", "--synthetic", "--limit-train", "64", "--epochs", "2",
+                "--batch-size", "32", "--workers", "0", "--out", str(tmp_path / name), *extra]
+        train_smnist.main(argv)
+        return [row["train_loss"] for row in read_log(tmp_path / name)]
+
+    plain = losses("plain")
+    assert losses("high", "--clip", "1e6") == plain
+    # AdamW ignores the overall scale of the gradient unless it gets close to its epsilon
+    assert losses("low", "--clip", "1e-8") != plain
