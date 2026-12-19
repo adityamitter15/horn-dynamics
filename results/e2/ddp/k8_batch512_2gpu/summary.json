@@ -1,0 +1,80 @@
+{
+  "run": "k8_batch512_2gpu",
+  "total_time_s": 20.7,
+  "test_acc_mean": 0.26663749999999997,
+  "test_acc_sd": 0.007223560163006288,
+  "members": [
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.306,
+      "test_acc": 0.27,
+      "test_loss": 2.044612237548828
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.327,
+      "test_acc": 0.2702,
+      "test_loss": 2.041683361816406
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.343,
+      "test_acc": 0.2748,
+      "test_loss": 2.0559195251464844
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.339,
+      "test_acc": 0.2757,
+      "test_loss": 2.0417206848144533
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.303,
+      "test_acc": 0.257,
+      "test_loss": 2.0484846008300783
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.314,
+      "test_acc": 0.2653,
+      "test_loss": 2.0305318054199217
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.323,
+      "test_acc": 0.2624,
+      "test_loss": 2.0584729064941407
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.327,
+      "test_acc": 0.2577,
+      "test_loss": 2.066208526611328
+    }
+  ]
+}

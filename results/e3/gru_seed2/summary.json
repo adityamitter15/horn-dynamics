@@ -1,0 +1,17 @@
+{
+  "run": "gru_seed2",
+  "total_time_s": 70.6,
+  "test_acc_mean": 0.9527,
+  "test_acc_sd": 0.0,
+  "members": [
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 10,
+      "best_val_acc": 0.963,
+      "test_acc": 0.9527,
+      "test_loss": 0.155357116317749
+    }
+  ]
+}

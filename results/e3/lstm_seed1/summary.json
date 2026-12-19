@@ -1,0 +1,17 @@
+{
+  "run": "lstm_seed1",
+  "total_time_s": 69.5,
+  "test_acc_mean": 0.1028,
+  "test_acc_sd": 0.0,
+  "members": [
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 3,
+      "best_val_acc": 0.107,
+      "test_acc": 0.1028,
+      "test_loss": 2.302119677734375
+    }
+  ]
+}

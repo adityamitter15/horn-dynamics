@@ -1,0 +1,19 @@
+{
+  "args": {
+    "ref": true,
+    "size": "2.5k",
+    "ensembles": [
+      8,
+      32
+    ],
+    "batch_size": 128,
+    "time_steps": 784,
+    "warmup": 3,
+    "repeats": 10,
+    "no_compile": false,
+    "out": "/kaggle/working/e2/bench"
+  },
+  "device": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "git_commit": "50587f5"
+}

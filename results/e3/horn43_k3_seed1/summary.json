@@ -1,0 +1,35 @@
+{
+  "run": "horn43_k3_seed1",
+  "total_time_s": 3666.3,
+  "test_acc_mean": 0.9289000000000001,
+  "test_acc_sd": 0.010004498987955362,
+  "members": [
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 10,
+      "best_val_acc": 0.95,
+      "test_acc": 0.9241,
+      "test_loss": 0.23862094268798828
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 9,
+      "best_val_acc": 0.967,
+      "test_acc": 0.9404,
+      "test_loss": 0.19616464099884034
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 7,
+      "best_val_acc": 0.951,
+      "test_acc": 0.9222,
+      "test_loss": 0.2428467716217041
+    }
+  ]
+}

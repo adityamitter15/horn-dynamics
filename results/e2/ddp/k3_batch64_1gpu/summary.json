@@ -1,0 +1,35 @@
+{
+  "run": "k3_batch64_1gpu",
+  "total_time_s": 19.1,
+  "test_acc_mean": 0.2217,
+  "test_acc_sd": 0.013413053343664895,
+  "members": [
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.257,
+      "test_acc": 0.2232,
+      "test_loss": 2.1531812927246095
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.283,
+      "test_acc": 0.2343,
+      "test_loss": 2.147628088378906
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04,
+      "best_epoch": 2,
+      "best_val_acc": 0.226,
+      "test_acc": 0.2076,
+      "test_loss": 2.188205993652344
+    }
+  ]
+}

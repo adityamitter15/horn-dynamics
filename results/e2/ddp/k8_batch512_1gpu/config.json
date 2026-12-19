@@ -1,0 +1,83 @@
+{
+  "args": {
+    "model": "horn",
+    "size": "2.5k",
+    "nodes": null,
+    "ensemble": 8,
+    "omega": "0.2243994752564138",
+    "gamma": "0.01",
+    "alpha": "0.04",
+    "grid": false,
+    "omega_spread": 1.0,
+    "h": 1.0,
+    "permuted": false,
+    "perm_seed": 0,
+    "epochs": 2,
+    "batch_size": 512,
+    "eval_batch_size": 500,
+    "lr": 0.01,
+    "seed": 1,
+    "amp": false,
+    "compile": false,
+    "limit_train": 10240,
+    "synthetic": false,
+    "data": "/tmp/horn-dynamics/data",
+    "workers": 2,
+    "out": "/kaggle/working/e2/ddp/k8_batch512_1gpu"
+  },
+  "run": "k8_batch512_1gpu",
+  "git_commit": "50587f5",
+  "world_size": 1,
+  "device": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "n_hidden": 43,
+  "ensemble": 8,
+  "params_per_model": 2418,
+  "members": [
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    },
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    }
+  ],
+  "train_size": 10240,
+  "val_size": 1000,
+  "test_size": 10000,
+  "steps_per_epoch": 20
+}
