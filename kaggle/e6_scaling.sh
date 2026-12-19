@@ -5,6 +5,8 @@
 #
 # In E2 the networks were so small that launching operations took most of the time, and two
 # GPUs were no faster than one. Here the global batch stays at 1024 and the network grows.
+# It stops at 512 nodes: with 1024, the five arrays kept for the backward pass (784 steps x
+# 1024 sequences x 1024 nodes) need 15.3 GiB, and one T4 has 14.6.
 # Also times the hand-derived backward pass against automatic differentiation on one GPU.
 # Run it on its own: another job on the GPUs would spoil the timings.
 #
@@ -18,7 +20,7 @@ OUT=${1:?usage: bash kaggle/e6_scaling.sh OUTPUT_DIR}
 PYTHON=${PYTHON:-python}
 STEPS=${STEPS:-20}            # training steps per epoch
 BATCH=${BATCH:-1024}          # global batch, the same on one and two GPUs
-read -r -a nodes <<< "${NODES:-43 128 256 512 1024}"
+read -r -a nodes <<< "${NODES:-43 128 256 512}"
 read -r -a bench_args <<< "${BENCH_ARGS:-}"
 read -r -a extra <<< "${EXTRA:-}"
 mkdir -p "$OUT"
