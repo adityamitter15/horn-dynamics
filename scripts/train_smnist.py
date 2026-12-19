@@ -339,7 +339,7 @@ def main(argv=None):
 
     device_name = torch.cuda.get_device_name(device) if device.type == "cuda" else platform.processor() or "cpu"
     config = {
-        "args": vars(args), "run": out.name, "git_commit": git_commit(),
+        "args": {name: value for name, value in vars(args).items() if name not in ("data", "out")}, "run": out.name, "git_commit": git_commit(),
         "world_size": world, "device": device_name, "torch": torch.__version__,
         "python": platform.python_version(), "n_hidden": n_hidden, "ensemble": k,
         "params_per_model": count_params(model),
