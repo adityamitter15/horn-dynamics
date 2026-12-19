@@ -35,6 +35,34 @@
 | 3 | 64 | 165 | 157 | 0.95x |
 | 8 | 512 | 1,276 | 1,158 | 0.91x |
 
+### E6: the same comparison for larger networks, one HORN
+
+| Nodes | Global batch | 1 GPU | 2 GPUs | Speed-up |
+|---|---|---|---|---|
+| 43 | 1024 | 6,894 | 5,149 | 0.75x |
+| 128 | 1024 | 5,897 | 5,008 | 0.85x |
+| 256 | 1024 | 5,065 | 4,933 | 0.97x |
+| 512 | 1024 | 1,808 | 3,400 | 1.88x |
+
+### E6: hand-derived backward pass against automatic differentiation (plain loop), batch 128, Tesla T4
+
+| Case | Precision | Step (ms) | Per model (ms) | Model sequences/s | Peak memory (MB) |
+|---|---|---:|---:|---:|---:|
+| ours | float32 | 124.8 | 124.8 | 1,025 | 83 |
+| ours | float16 mixed | 468.6 | 468.6 | 273 | 45 |
+| ours, plain loop | float32 | 350.2 | 350.2 | 366 | 66 |
+| ours, plain loop | float16 mixed | 460.8 | 460.8 | 278 | 45 |
+| ours x8 | float32 | 125.7 | 15.7 | 8,145 | 546 |
+| ours x8 | float16 mixed | 464.9 | 58.1 | 2,203 | 238 |
+| ours x8, plain loop | float32 | 356.2 | 44.5 | 2,875 | 413 |
+| ours x8, plain loop | float16 mixed | 466.0 | 58.3 | 2,197 | 238 |
+| ours x32 | float32 | 132.9 | 4.2 | 30,809 | 2130 |
+| ours x32 | float16 mixed | 478.7 | 15.0 | 8,556 | 901 |
+| ours x32, plain loop | float32 | 379.4 | 11.9 | 10,795 | 1601 |
+| ours x32, plain loop | float16 mixed | 475.4 | 14.9 | 8,615 | 901 |
+| GRU | float32 | 7.3 | 7.3 | 17,466 | 144 |
+| GRU | float16 mixed | 6.0 | 6.0 | 21,421 | 84 |
+
 ### E3: sequential MNIST, mean ± sd over 3 seeds
 
 | Model | Parameters | Validation, epoch 1 | Validation, epoch 2 | Validation, epoch 5 | Validation, epoch 10 | Test |

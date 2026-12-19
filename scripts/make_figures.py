@@ -130,6 +130,31 @@ def fig_throughput(results):
     return fig
 
 
+def fig_two_gpus(results):
+    speed = {}
+    for folder in (results / "e6" / "ddp").glob("*gpu"):
+        config = read_json(folder / "config.json")
+        speed[config["n_hidden"], config["world_size"]] = read_log(folder)[-1]["seqs_per_s"]
+    if not speed:
+        raise Missing(results / "e6" / "ddp")
+    nodes = sorted({n for n, _ in speed})
+    fig, ax = plt.subplots(figsize=(5.6, 3.4))
+    for gpus, colour, label in ((1, BLUE, "1 GPU"), (2, ORANGE, "2 GPUs")):
+        ax.plot(nodes, [speed[n, gpus] for n in nodes], color=colour, marker="o", markersize=5,
+                markeredgecolor="white", markeredgewidth=0.8, label=label)
+    for n in nodes:
+        ax.annotate(f"{speed[n, 2] / speed[n, 1]:.2f}x", (n, max(speed[n, 1], speed[n, 2])), xytext=(0, 8),
+                    textcoords="offset points", ha="center", fontsize=8)
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(nodes, nodes)
+    ax.minorticks_off()
+    ax.set(xlabel="Nodes", ylabel="Training sequences per second", title="Two GPUs against one, same global batch")
+    ax.set_ylim(0, 1.15 * max(speed.values()))
+    ax.margins(x=0.08)
+    ax.legend(title="Labels: speed-up from the second GPU", title_fontsize=8, loc="lower left")
+    return fig
+
+
 def fig_sweep(results):
     folder = results / "e4" / "grid4x4_seed1"
     summary = read_json(folder / "summary.json")
@@ -278,7 +303,7 @@ def fig_eigenvalues(results):
     return fig
 
 
-FIGURES = {"smnist_curves": fig_smnist, "throughput": fig_throughput, "omega_gamma_sweep": fig_sweep,
+FIGURES = {"smnist_curves": fig_smnist, "throughput": fig_throughput, "two_gpus": fig_two_gpus, "omega_gamma_sweep": fig_sweep,
            "beat_traces": fig_beat_traces, "beat_tempo": fig_beat_tempo, "tempo_kept": fig_tempo_kept,
            "cue_sweep": fig_cue_sweep,
            "eigenvalues": fig_eigenvalues}

@@ -55,10 +55,12 @@ def test_larger_network_table_is_in_order_of_size(tmp_path):
         for gpus, speed in ((1, one), (2, two)):
             folder = tmp_path / "e6" / "ddp" / f"n{nodes}_{gpus}gpu"
             folder.mkdir(parents=True)
-            (folder / "config.json").write_text(json.dumps({"n_hidden": nodes, "args": {"batch_size": 1024}}))
+            (folder / "config.json").write_text(json.dumps(
+                {"n_hidden": nodes, "world_size": gpus, "args": {"batch_size": 1024}}))
             (folder / "log.jsonl").write_text(json.dumps({"seqs_per_s": speed}) + "\n")
     rows = make_tables.larger_networks(tmp_path)[1].splitlines()[2:]
     assert rows == ["| 43 | 1024 | 2,000 | 1,800 | 0.90x |", "| 1024 | 1024 | 100 | 180 | 1.80x |"]
+    assert make_figures.main(["--results", str(tmp_path), "--out", str(tmp_path / "figures")]) == ["two_gpus"]
 
 
 def test_mean_sd_of_one_value_has_no_spread():

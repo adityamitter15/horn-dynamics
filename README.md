@@ -48,6 +48,28 @@ cross the unit circle as the cue grows (a Neimark-Sacker bifurcation), but only 
 
 These are early results from three networks per condition, all of one size.
 
+## Training them faster
+
+A HORN is a loop over time: 784 steps for one MNIST image read pixel by pixel, each with a
+few tiny matrix operations. On a GPU most of the time goes into launching those operations,
+not into the arithmetic. I timed four ways around that on one Kaggle machine with two T4s,
+with networks of 43 nodes and a batch of 128 unless it says otherwise.
+
+- **Train many networks at once.** A training step takes 354 ms for one network and 397 ms
+  for 32 of them in one ensemble, so 12 ms each.
+- **Write the backward pass by hand.** I derived it for the whole time loop
+  (`horndyn/scan.py`). It takes a step from 350 ms to 125 ms, 2.8 times faster than automatic
+  differentiation, with the same gradients. With 32 networks at once it is 4.2 ms each.
+- **Use a second GPU, but only for large networks.** With a batch of 1,024, two GPUs are
+  slower than one at 43 nodes (0.75x), about equal at 256 (0.97x) and 1.88 times faster at
+  512.
+- **`torch.compile` and mixed precision** made it slower here.
+
+A single HORN is still slow next to PyTorch's built-in GRU, which needs 7.3 ms for a network
+with as many parameters.
+
+![Two GPUs against one as the network grows](figures/two_gpus.png)
+
 ## The model
 
 Each node is an oscillator with position x and velocity y, stepped with symplectic Euler:
@@ -75,6 +97,7 @@ as training K networks separately. The tests check this.
 | Path | Contents |
 |---|---|
 | `horndyn/model.py` | HORN ensembles, GRU and LSTM baselines at matched sizes |
+| `horndyn/scan.py` | the time loop with a hand-derived backward pass |
 | `horndyn/dynamics.py` | fixed point, Jacobian, spectrum, bifurcation search, decay fits |
 | `horndyn/tasks.py` | sequential MNIST and the beat-keeping task |
 | `scripts/train_smnist.py` | sequential MNIST training, on one process or several with DDP |
@@ -142,6 +165,34 @@ Written by `scripts/make_tables.py` from the files in `results/`.
 |---|---|---|---|---|
 | 3 | 64 | 165 | 157 | 0.95x |
 | 8 | 512 | 1,276 | 1,158 | 0.91x |
+
+### E6: the same comparison for larger networks, one HORN
+
+| Nodes | Global batch | 1 GPU | 2 GPUs | Speed-up |
+|---|---|---|---|---|
+| 43 | 1024 | 6,894 | 5,149 | 0.75x |
+| 128 | 1024 | 5,897 | 5,008 | 0.85x |
+| 256 | 1024 | 5,065 | 4,933 | 0.97x |
+| 512 | 1024 | 1,808 | 3,400 | 1.88x |
+
+### E6: hand-derived backward pass against automatic differentiation (plain loop), batch 128, Tesla T4
+
+| Case | Precision | Step (ms) | Per model (ms) | Model sequences/s | Peak memory (MB) |
+|---|---|---:|---:|---:|---:|
+| ours | float32 | 124.8 | 124.8 | 1,025 | 83 |
+| ours | float16 mixed | 468.6 | 468.6 | 273 | 45 |
+| ours, plain loop | float32 | 350.2 | 350.2 | 366 | 66 |
+| ours, plain loop | float16 mixed | 460.8 | 460.8 | 278 | 45 |
+| ours x8 | float32 | 125.7 | 15.7 | 8,145 | 546 |
+| ours x8 | float16 mixed | 464.9 | 58.1 | 2,203 | 238 |
+| ours x8, plain loop | float32 | 356.2 | 44.5 | 2,875 | 413 |
+| ours x8, plain loop | float16 mixed | 466.0 | 58.3 | 2,197 | 238 |
+| ours x32 | float32 | 132.9 | 4.2 | 30,809 | 2130 |
+| ours x32 | float16 mixed | 478.7 | 15.0 | 8,556 | 901 |
+| ours x32, plain loop | float32 | 379.4 | 11.9 | 10,795 | 1601 |
+| ours x32, plain loop | float16 mixed | 475.4 | 14.9 | 8,615 | 901 |
+| GRU | float32 | 7.3 | 7.3 | 17,466 | 144 |
+| GRU | float16 mixed | 6.0 | 6.0 | 21,421 | 84 |
 
 ### E3: sequential MNIST, mean ± sd over 3 seeds
 
