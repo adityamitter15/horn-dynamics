@@ -189,3 +189,59 @@ def cue_sweep(net: Net, cues: Sequence[float], cue_index: int, n_in: int, dt_s: 
         f = dominant_frequency(tail, dt_s) if amp > 1e-6 else 0.0
         rows.append(SweepRow(float(c), spec.radius, spec.freq_hz, amp, f))
     return rows
+
+
+def decay_time(radius: float, dt_s: float) -> float:
+    """Seconds for a mode with |lambda| = radius < 1 to shrink by a factor e (infinite from 1 up)."""
+    return -dt_s / math.log(radius) if radius < 1 else math.inf
+
+
+def envelope(signal: np.ndarray, window: int) -> np.ndarray:
+    """Peak-to-peak size of a signal [T, ...] in consecutive windows of `window` steps."""
+    s = np.asarray(signal)
+    n = len(s) // window
+    s = s[:n * window].reshape(n, window, *s.shape[1:])
+    return s.max(axis=1) - s.min(axis=1)
+
+
+def fit_decay(times_s: np.ndarray, sizes: np.ndarray, floor: float = 1e-6):
+    """Fit sizes = A exp(-t / tau) by least squares on log(size), over the sizes above `floor`.
+
+    Returns (tau, R^2). tau is infinite when the size does not shrink, and both are
+    NaN with fewer than three usable points.
+    """
+    keep = np.asarray(sizes) > floor
+    if keep.sum() < 3:
+        return math.nan, math.nan
+    t, logs = np.asarray(times_s)[keep], np.log(np.asarray(sizes)[keep])
+    slope, intercept = np.polyfit(t, logs, 1)
+    spread = np.sum((logs - logs.mean()) ** 2)
+    r2 = 1 - np.sum((logs - slope * t - intercept) ** 2) / spread if spread > 0 else math.nan
+    return (-1 / slope if slope < 0 else math.inf), float(r2)
+
+
+def radius_crossings(net: Net, drive_of_cue, cues: Sequence[float], dt_s: float, tol: float = 1e-6):
+    """Cues where the spectral radius at the fixed point passes through 1.
+
+    Looks for sign changes of (radius - 1) between neighbouring cues and narrows each
+    one down by bisection. A complex pair crossing there is a Neimark-Sacker
+    bifurcation; its frequency is reported too.
+    """
+    def excess(c):
+        return spectrum_at_fixed_point(net, drive_of_cue(c), dt_s).radius - 1
+
+    found = []
+    values = [excess(c) for c in cues]
+    for lo, hi, f_lo, f_hi in zip(cues[:-1], cues[1:], values[:-1], values[1:]):
+        if (f_lo > 0) == (f_hi > 0):
+            continue
+        while hi - lo > tol:
+            mid = (lo + hi) / 2
+            if (excess(mid) > 0) == (f_lo > 0):
+                lo = mid
+            else:
+                hi = mid
+        spec = spectrum_at_fixed_point(net, drive_of_cue(hi), dt_s)
+        found.append({"cue": hi, "becomes": "stable" if f_lo > 0 else "unstable",
+                      "freq_hz": spec.freq_hz, "complex_pair": abs(spec.leading.imag) > 1e-9})
+    return found
