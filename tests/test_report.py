@@ -54,3 +54,11 @@ def test_mean_sd_of_one_value_has_no_spread():
     assert make_tables.mean_sd([0.5]) == "0.500 ± 0.000"
     with pytest.raises(make_figures.Missing):
         make_tables.two_gpus(Path("does/not/exist"))
+
+
+def test_readme_tables_are_replaced_and_the_rest_is_kept(tmp_path):
+    readme = tmp_path / "README.md"
+    readme.write_text("top\n<!-- results:start -->\nold\n<!-- results:end -->\nbottom\n")
+    make_tables.update_readme(readme, "new table")
+    make_tables.update_readme(readme, "new table")  # running it twice changes nothing more
+    assert readme.read_text() == "top\n<!-- results:start -->\n\nnew table\n<!-- results:end -->\nbottom\n"

@@ -2,7 +2,8 @@
 
     python scripts/make_tables.py
 
-Reads results/ and writes results/tables.md. Tables whose results are missing are left out.
+Reads results/, writes results/tables.md and copies the tables into the results section of
+README.md (between its two marker comments). Tables whose results are missing are left out.
 """
 
 from __future__ import annotations
@@ -30,7 +31,9 @@ def table(header, rows):
 
 
 def parity(results):
-    data = read_json(results / "e2" / "parity.json")
+    # the run on Kaggle covers the GPU too; the one in results/ is from a CPU
+    on_gpu = results / "e2" / "parity.json"
+    data = read_json(on_gpu if on_gpu.is_file() else results / "parity.json")
     groups = {}
     for r in data["results"]:
         groups.setdefault((r["device"], r["dtype"]), []).append(r)
@@ -107,12 +110,21 @@ def beat_mechanism(results):
          "Fitted decay time (s)", "Cues where the radius passes 1", "Cues where the start decides"], rows)
 
 
+def update_readme(readme, text):
+    """Replace what is between the two marker comments with the tables."""
+    start, end = "<!-- results:start -->", "<!-- results:end -->"
+    old = readme.read_text()
+    before, rest = old.split(start)
+    readme.write_text(before + start + "\n\n" + text + "\n" + end + rest.split(end)[1])
+
+
 TABLES = [parity, step_times, two_gpus, smnist, beat_tempo, beat_mechanism]
 
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Write the README tables from saved results.")
     p.add_argument("--results", default=str(REPO / "results"))
+    p.add_argument("--readme", help="README to update (default: this repository's, when reading its own results)")
     args = p.parse_args(argv)
     results, parts = Path(args.results), []
     for make in TABLES:
@@ -125,6 +137,8 @@ def main(argv=None):
     if parts:
         (results / "tables.md").write_text("\n".join(parts))
         print("\n".join(parts))
+        if args.readme or results.resolve() == REPO / "results":
+            update_readme(Path(args.readme or REPO / "README.md"), "\n".join(parts))
     return len(parts)
 
 
