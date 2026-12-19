@@ -77,12 +77,12 @@ def beat_runs(results):
     return runs
 
 
-def reference_line(ax, value, text, axis="y"):
+def reference_line(ax, value, text, axis="y", side="left"):
     draw = ax.axhline if axis == "y" else ax.axvline
     draw(value, color=MUTED, linewidth=1.2, linestyle=(0, (5, 3)), zorder=1)
     if axis == "y":
-        ax.annotate(text, (0.01, value), xycoords=("axes fraction", "data"), xytext=(0, 3),
-                    textcoords="offset points", color=MUTED, fontsize=8)
+        ax.annotate(text, (0.01 if side == "left" else 0.98, value), xycoords=("axes fraction", "data"),
+                    xytext=(0, 3), textcoords="offset points", ha=side, color=MUTED, fontsize=8)
 
 
 # ---------------------------------------------------------------- figures
@@ -172,7 +172,8 @@ def fig_beat_traces(results):
             ax.set_title(f"{tempo} Hz" if row else f"{label.capitalize()}\n{tempo} Hz")
             ax.margins(x=0)
     fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="outside lower center", ncols=2, fontsize=8)
-    axes[0, 0].annotate("pulses on", (0.02, 0.04), xycoords="axes fraction", color=MUTED, fontsize=8)
+    axes[0, 0].set_ylim(-0.2, 1.55)
+    axes[0, 0].annotate("pulses on", (0.01, 0.97), xycoords="axes fraction", va="top", color=MUTED, fontsize=8)
     for ax in axes[-1]:
         ax.set_xlabel("Time (s)")
     for ax in axes[:, 0]:
@@ -207,18 +208,23 @@ def fig_cue_sweep(results):
         for i, member in enumerate(analysis["members"]):
             cues = [r["cue"] for r in member["sweep"]]
             top.plot(cues, [r["radius"] for r in member["sweep"]], color=BLUE, linewidth=1.4)
-            for key, colour, name in (("late_size_after_beat", ORANGE, "started by the pulses"),
-                                      ("late_size_from_fixed_point", BLUE, "started at the fixed point")):
+            for key, colour, size, name in (("late_size_after_beat", ORANGE, 6, "started by the pulses"),
+                                            ("late_size_from_fixed_point", BLUE, 3, "started at the fixed point")):
                 bottom.plot(cues, [r[key] for r in member["sweep"]], color=colour, linewidth=1.4,
-                            marker="o", markersize=3, label=name if i == 0 else None)
+                            marker="o", markersize=size, label=name if i == 0 else None)
         reference_line(top, 1.0, "1: the fixed point loses stability")
+        reference_line(bottom, 1.0, "1: size of the target beat")
         top.set_title(label.capitalize())
         bottom.set_xlabel("Cue")
     axes[0, 0].set_ylabel("Spectral radius at the fixed point")
     axes[1, 0].set_ylabel(f"Oscillation left after {runs[0][2]['seconds_followed']:g} s")
-    axes[1, 0].annotate("cues used in training", (0.5, 0.96), xycoords=("data", "axes fraction"), ha="center",
-                        va="top", color=MUTED, fontsize=8)
-    axes[1, -1].legend(fontsize=8, title="One line per network", title_fontsize=8)
+    largest = max(r[k] for _, _, a in runs for m in a["members"] for r in m["sweep"]
+                  for k in ("late_size_after_beat", "late_size_from_fixed_point"))
+    axes[1, 0].set_ylim(-0.06, 1.2 * max(1.0, largest))
+    axes[1, 0].annotate("cues used in training", (0.5, 0.5), xycoords=("data", "axes fraction"), ha="center",
+                        va="center", color=MUTED, fontsize=8)
+    fig.legend(*axes[1, 0].get_legend_handles_labels(), loc="outside lower center", ncols=2, fontsize=8,
+               title="One line per network", title_fontsize=8)
     return fig
 
 
@@ -250,7 +256,7 @@ def fig_decay(results):
                 sizes = np.array([np.nan if v is None or v <= 0 else v for v in d["sizes"]])
                 t = (np.arange(len(sizes)) + 0.5) * analysis["window_s"]
                 ax.plot(t, sizes, color=BLUE, linewidth=0.9, alpha=0.6)
-        reference_line(ax, 1.0, "1: size of the target beat")
+        reference_line(ax, 1.0, "1: size of the target beat", side="right")
         ax.set_yscale("log")
         ax.set_ylim(1e-3, 5)
         ax.set_xlim(0, analysis["seconds_followed"])
