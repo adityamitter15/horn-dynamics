@@ -127,7 +127,7 @@ class HORN(nn.Module):
         return drive + self.b_ih[:, None, None, :].to(drive.dtype)
 
     def forward(self, u: torch.Tensor, state=None, return_states: bool = False):
-        T, B, _ = u.shape
+        B = u.shape[1]
         k, n = self.ensemble, self.n_nodes
         drive = self.input_drive(u)
         if state is None:
@@ -144,8 +144,10 @@ class HORN(nn.Module):
         two_gamma = (2 * self.gamma)[:, None, :]
 
         xs, ys = [], []
-        for t in range(T):
-            x, y = self._step(x, y, drive[:, t], w_hh_t, b_hh, self.gain, self.h,
+        # unbind, not drive[:, t]: the backward pass of an index fills a zero tensor the size
+        # of the whole drive at every step, so its cost grows with T squared
+        for d in drive.unbind(1):
+            x, y = self._step(x, y, d, w_hh_t, b_hh, self.gain, self.h,
                               alpha, omega_sq, two_gamma)
             if self.readout == "all" or return_states:
                 xs.append(x)
