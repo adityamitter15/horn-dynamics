@@ -1,0 +1,130 @@
+{
+  "git_commit": "8a62810-modified",
+  "reference_commit": "debe492",
+  "torch": "2.16.0",
+  "gpu": null,
+  "steps": 784,
+  "batch": 8,
+  "results": [
+    {
+      "device": "cpu",
+      "dtype": "float64",
+      "nodes": 43,
+      "omega": 0.4487989505128276,
+      "output_diff": 0.0,
+      "output_size": 0.23739377161380676,
+      "grad_diff": 1.3877787807814457e-15,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float64",
+      "nodes": 43,
+      "omega": 0.2243994752564138,
+      "output_diff": 0.0,
+      "output_size": 0.2541210086711922,
+      "grad_diff": 8.43769498715119e-15,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float64",
+      "nodes": 43,
+      "omega": 0.1121997376282069,
+      "output_diff": 0.0,
+      "output_size": 1.4845387790732794,
+      "grad_diff": 3.019806626980426e-14,
+      "grad_size": 21.838709912903013
+    },
+    {
+      "device": "cpu",
+      "dtype": "float64",
+      "nodes": 94,
+      "omega": 0.4487989505128276,
+      "output_diff": 1.3183898417423734e-16,
+      "output_size": 0.2416269483267277,
+      "grad_diff": 1.3322676295501878e-15,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float64",
+      "nodes": 94,
+      "omega": 0.2243994752564138,
+      "output_diff": 2.220446049250313e-16,
+      "output_size": 0.43744258186087553,
+      "grad_diff": 5.773159728050814e-15,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float64",
+      "nodes": 94,
+      "omega": 0.1121997376282069,
+      "output_diff": 8.881784197001252e-16,
+      "output_size": 2.804252986610439,
+      "grad_diff": 1.2434497875801753e-14,
+      "grad_size": 22.418724874142914
+    },
+    {
+      "device": "cpu",
+      "dtype": "float32",
+      "nodes": 43,
+      "omega": 0.4487989505128276,
+      "output_diff": 7.450580596923828e-08,
+      "output_size": 0.2962751090526581,
+      "grad_diff": 9.5367431640625e-07,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float32",
+      "nodes": 43,
+      "omega": 0.2243994752564138,
+      "output_diff": 1.1920928955078125e-07,
+      "output_size": 0.7503096461296082,
+      "grad_diff": 3.337860107421875e-06,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float32",
+      "nodes": 43,
+      "omega": 0.1121997376282069,
+      "output_diff": 3.5762786865234375e-07,
+      "output_size": 2.252437114715576,
+      "grad_diff": 1.71661376953125e-05,
+      "grad_size": 21.187198638916016
+    },
+    {
+      "device": "cpu",
+      "dtype": "float32",
+      "nodes": 94,
+      "omega": 0.4487989505128276,
+      "output_diff": 5.960464477539063e-08,
+      "output_size": 0.25963491201400757,
+      "grad_diff": 1.3113021850585938e-06,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float32",
+      "nodes": 94,
+      "omega": 0.2243994752564138,
+      "output_diff": 2.384185791015625e-07,
+      "output_size": 0.41764357686042786,
+      "grad_diff": 1.6689300537109375e-06,
+      "grad_size": 8.0
+    },
+    {
+      "device": "cpu",
+      "dtype": "float32",
+      "nodes": 94,
+      "omega": 0.1121997376282069,
+      "output_diff": 7.152557373046875e-07,
+      "output_size": 1.9500761032104492,
+      "grad_diff": 7.62939453125e-06,
+      "grad_size": 21.452198028564453
+    }
+  ]
+}
