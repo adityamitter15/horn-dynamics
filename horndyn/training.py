@@ -61,7 +61,7 @@ def clip_by_member(model: HORN, max_norm: float) -> torch.Tensor:
 def save_horn(path, model: HORN, state: dict, **extra) -> None:
     """Save a HORN so that `load_horn` can rebuild it. `extra` holds plain settings."""
     shape = dict(n_in=model.n_in, n_nodes=model.n_nodes, n_out=model.n_out,
-                 ensemble=model.ensemble, h=model.h, readout=model.readout)
+                 ensemble=model.ensemble, h=model.h, readout=model.readout, learn=model.learn)
     torch.save({"shape": shape, "state_dict": state, "extra": extra}, path)
 
 

@@ -25,6 +25,14 @@ Two things differ from a plain loop over time:
    not arithmetic, so K networks cost little more than one. This is what
    makes seed and hyperparameter sweeps cheap.
 
+Training normally uses the time loop in scan.py, which has a hand-written backward pass.
+The plain loop below gives the same numbers through automatic differentiation; it is used
+with torch.compile, under autocast, and when the states or a starting state are asked for.
+
+The natural frequency, damping and input gain of every node are fixed by default, as in the
+paper. With learn=("omega", "gamma", "alpha") they are trained too. Each one is its starting
+value times exp(shift), so it stays positive and can be read off after training.
+
 The state (x, y) is always kept in float32, even under autocast, because the
 update adds small increments (h * y) to x over hundreds of steps.
 """
@@ -36,6 +44,8 @@ from typing import Optional, Sequence, Union
 
 import torch
 from torch import nn
+
+from .scan import horn_scan
 
 Number = Union[float, int]
 Spec = Union[Number, Sequence[Number], torch.Tensor]
@@ -88,10 +98,13 @@ class HORN(nn.Module):
 
     def __init__(self, n_in: int, n_nodes: int, n_out: int, *, ensemble: int = 1,
                  h: float = 1.0, alpha: Spec = 0.04, omega: Spec = 2 * math.pi / 28,
-                 gamma: Spec = 0.01, readout: str = "last", seed: Optional[int] = None):
+                 gamma: Spec = 0.01, readout: str = "last", seed: Optional[int] = None,
+                 learn: Sequence[str] = ()):
         super().__init__()
         if readout not in ("last", "all"):
             raise ValueError("readout must be 'last' or 'all'")
+        if not set(learn) <= {"omega", "gamma", "alpha"}:
+            raise ValueError("learn can hold 'omega', 'gamma' and 'alpha'")
         k, n = ensemble, n_nodes
         self.n_in, self.n_nodes, self.n_out, self.ensemble = n_in, n_nodes, n_out, ensemble
         self.h = float(h)
@@ -115,11 +128,21 @@ class HORN(nn.Module):
         self.register_buffer("alpha", _per_node(alpha, k, n, "alpha"))
         self.register_buffer("omega", _per_node(omega, k, n, "omega"))
         self.register_buffer("gamma", _per_node(gamma, k, n, "gamma"))
+        self.learn = tuple(sorted(learn))
+        for name in self.learn:
+            self.register_parameter(f"{name}_shift", nn.Parameter(torch.zeros(k, n)))
         self._step = horn_step
+        self.use_scan = True
+
+    def oscillators(self):
+        """The input gain, natural frequency and damping of every node, each [K, n]."""
+        return tuple(getattr(self, name) * torch.exp(getattr(self, f"{name}_shift"))
+                     if name in self.learn else getattr(self, name) for name in ("alpha", "omega", "gamma"))
 
     def compile_step(self, **kwargs) -> None:
         """Compile the per-step function with torch.compile (fuses the elementwise ops)."""
         self._step = torch.compile(horn_step, **kwargs)
+        self.use_scan = False
 
     def input_drive(self, u: torch.Tensor) -> torch.Tensor:
         """W_ih u[t] + b_ih for every step and every network: [K, T, B, n]."""
@@ -129,6 +152,17 @@ class HORN(nn.Module):
     def forward(self, u: torch.Tensor, state=None, return_states: bool = False):
         B = u.shape[1]
         k, n = self.ensemble, self.n_nodes
+        alpha, omega, gamma = (value[:, None, :] for value in self.oscillators())
+
+        if self.use_scan and state is None and not return_states and not torch.is_autocast_enabled(u.device.type):
+            base = torch.einsum("tbi,kni->tkbn", u.to(self.w_hh.dtype), self.w_ih)
+            base = base + (self.b_ih + self.gain * self.b_hh)[:, None, :]
+            x = horn_scan(base.contiguous(), self.gain * self.w_hh, self.h * alpha, self.h * omega ** 2,
+                          1 - 2 * self.h * gamma, self.h, keep_all=self.readout == "all")
+            if self.readout == "all":  # [T, K, B, n]
+                return torch.einsum("tkbn,kon->ktbo", x, self.w_ho) + self.b_ho[:, None, None, :]
+            return torch.baddbmm(self.b_ho[:, None, :], x, self.w_ho.transpose(1, 2))
+
         drive = self.input_drive(u)
         if state is None:
             # state in the parameters' dtype (float32 under autocast, float64 for analysis)
@@ -139,9 +173,7 @@ class HORN(nn.Module):
 
         w_hh_t = self.w_hh.transpose(1, 2)
         b_hh = self.b_hh[:, None, :]
-        alpha = self.alpha[:, None, :]
-        omega_sq = (self.omega ** 2)[:, None, :]
-        two_gamma = (2 * self.gamma)[:, None, :]
+        omega_sq, two_gamma = omega ** 2, 2 * gamma
 
         xs, ys = [], []
         # unbind, not drive[:, t]: the backward pass of an index fills a zero tensor the size

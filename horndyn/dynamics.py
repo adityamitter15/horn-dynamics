@@ -58,8 +58,9 @@ class Net:
 
 def extract(model: HORN, k: int = 0) -> Net:
     g = lambda t: t[k].detach().to("cpu", torch.float64)
+    alpha, omega, gamma = model.oscillators()
     return Net(g(model.w_ih), g(model.b_ih), g(model.w_hh), g(model.b_hh), g(model.w_ho),
-               g(model.b_ho), g(model.alpha), g(model.omega), g(model.gamma),
+               g(model.b_ho), g(alpha), g(omega), g(gamma),
                model.h, model.gain)
 
 

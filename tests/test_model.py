@@ -216,6 +216,7 @@ def test_backward_cost_does_not_grow_with_the_square_of_the_length():
     """Indexing the precomputed drive at every step would put one full-size gradient buffer
     per time step in the backward pass. Look for those index nodes in the autograd graph."""
     model = HORN(1, 5, 2, ensemble=2, seed=0)
+    model.use_scan = False  # the plain loop, used with torch.compile and autocast
     out = model(torch.rand(30, 4, 1))
     names, queue, seen = [], [out.grad_fn], set()
     while queue:
