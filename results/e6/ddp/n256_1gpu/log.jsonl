@@ -1,0 +1,2 @@
+{"epoch": 1, "train_loss": [2.196671962738037], "val_loss": [1.9460176391601562], "val_acc": [0.295], "epoch_time_s": 4.68, "seqs_per_s": 4376.2, "peak_mem_mb": 3165.9}
+{"epoch": 2, "train_loss": [2.0279271602630615], "val_loss": [1.813308837890625], "val_acc": [0.351], "epoch_time_s": 4.044, "seqs_per_s": 5064.6, "peak_mem_mb": 3165.9}

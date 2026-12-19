@@ -1,0 +1,52 @@
+{
+  "args": {
+    "model": "horn",
+    "size": "2.5k",
+    "nodes": 256,
+    "ensemble": 1,
+    "omega": "0.2243994752564138",
+    "gamma": "0.01",
+    "alpha": "0.04",
+    "grid": false,
+    "omega_spread": 1.0,
+    "learn": "",
+    "h": 1.0,
+    "long_memory": false,
+    "permuted": false,
+    "perm_seed": 0,
+    "epochs": 2,
+    "batch_size": 1024,
+    "eval_batch_size": 500,
+    "lr": 0.01,
+    "cosine": false,
+    "clip": 1.0,
+    "seed": 1,
+    "amp": false,
+    "compile": false,
+    "limit_train": 20480,
+    "val_size": 1000,
+    "skip_test": true,
+    "synthetic": false,
+    "workers": 2
+  },
+  "run": "n256_2gpu",
+  "git_commit": "4984074",
+  "world_size": 2,
+  "device": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "python": "3.13.16",
+  "n_hidden": 256,
+  "ensemble": 1,
+  "params_per_model": 68874,
+  "members": [
+    {
+      "omega": 0.2243994752564138,
+      "gamma": 0.01,
+      "alpha": 0.04
+    }
+  ],
+  "train_size": 20480,
+  "val_size": 1000,
+  "test_size": 10000,
+  "steps_per_epoch": 20
+}
