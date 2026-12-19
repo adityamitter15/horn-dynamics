@@ -99,7 +99,7 @@ def fig_smnist(results):
                 markeredgecolor="white", markeredgewidth=0.8, label=model)
     ax.set(xlabel="Epoch", ylabel="Validation accuracy", title="Sequential MNIST, about 2.5k parameters")
     ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
-    ax.legend(title=f"Mean and sd, {len(curves['HORN'])} seeds", title_fontsize=8, loc="lower right")
+    ax.legend(title=f"Mean and sd, {len(curves['HORN'])} seeds", title_fontsize=8, loc="center right")
     return fig
 
 
