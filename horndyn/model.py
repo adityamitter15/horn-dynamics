@@ -201,15 +201,36 @@ class HORN(nn.Module):
 
 
 class GatedRNN(nn.Module):
-    """GRU or LSTM with a linear readout, returning [1, B, n_out] like HORN with K = 1."""
+    """GRU or LSTM with a linear readout, returning [1, B, n_out] like HORN with K = 1.
 
-    def __init__(self, kind: str, n_in: int, n_hidden: int, n_out: int, readout: str = "last"):
+    With memory_steps = T the gates start out remembering for between 1 and T steps, spread
+    over the units (the "chrono" start of Tallec and Ollivier, 2018). It is the gated
+    counterpart of giving the oscillators a spread of periods.
+    """
+
+    def __init__(self, kind: str, n_in: int, n_hidden: int, n_out: int, readout: str = "last",
+                 memory_steps: Optional[int] = None):
         super().__init__()
         cls = {"gru": nn.GRU, "lstm": nn.LSTM}[kind]
         self.rnn = cls(n_in, n_hidden)
         self.out = nn.Linear(n_hidden, n_out)
         self.readout = readout
         self.ensemble = 1
+        if memory_steps:
+            self._start_with_long_memory(kind, n_hidden, memory_steps)
+
+    @torch.no_grad()
+    def _start_with_long_memory(self, kind, n, steps):
+        """A gate with bias log(m) keeps m / (m + 1) of the state, a memory of about m steps.
+
+        PyTorch stores the biases gate by gate: reset, update, new for the GRU (the update gate
+        is the share that is kept) and input, forget, new, output for the LSTM.
+        """
+        bias = torch.log(1 + (steps - 2) * torch.rand(n))
+        total, extra = self.rnn.bias_ih_l0, self.rnn.bias_hh_l0  # the two are added together
+        total[n:2 * n], extra[n:2 * n] = bias, 0
+        if kind == "lstm":
+            total[:n], extra[:n] = -bias, 0
 
     def forward(self, u: torch.Tensor):
         seq, _ = self.rnn(u)  # [T, B, H]
@@ -237,4 +258,4 @@ def build_model(kind: str, n_in: int, n_hidden: int, n_out: int, **horn_kwargs) 
     if kind == "horn":
         return HORN(n_in, n_hidden, n_out, **horn_kwargs)
     readout = horn_kwargs.get("readout", "last")
-    return GatedRNN(kind, n_in, n_hidden, n_out, readout=readout)
+    return GatedRNN(kind, n_in, n_hidden, n_out, readout=readout, memory_steps=horn_kwargs.get("memory_steps"))

@@ -228,3 +228,24 @@ def test_backward_cost_does_not_grow_with_the_square_of_the_length():
         queue += [parent for parent, _ in node.next_functions]
     assert len(names) > 30  # the walk did reach back through the time steps
     assert not [name for name in names if name.startswith("SelectBackward")]
+
+
+@pytest.mark.parametrize("kind", ["gru", "lstm"])
+def test_long_memory_start_keeps_the_state_for_1_to_t_steps(kind):
+    n, steps = 400, 784
+    torch.manual_seed(0)
+    rnn = GatedRNN(kind, 1, n, 10, memory_steps=steps).rnn
+    with torch.no_grad():
+        for name, p in rnn.named_parameters():
+            if name.startswith("weight"):
+                p.zero_()
+
+    def step(start):  # the part of the state that is carried to the next step
+        if kind == "gru":
+            return rnn(torch.zeros(1, 1, 1), torch.full((1, 1, n), start))[1]
+        return rnn(torch.zeros(1, 1, 1), (torch.zeros(1, 1, n), torch.full((1, 1, n), start)))[1][1]
+
+    kept = (step(1.0) - step(0.0)).detach().double().flatten()
+    memory = kept / (1 - kept)  # kept = m / (m + 1)
+    assert 0.9 < memory.min() < 20 and 750 < memory.max() < steps
+    assert memory.mean() == pytest.approx(steps / 2, rel=0.1)

@@ -72,6 +72,8 @@ def parse_args(argv=None):
     p.add_argument("--learn", default="",
                    help="oscillator settings to train per node: a comma list of omega, gamma and alpha")
     p.add_argument("--h", type=float, default=1.0, help="integration step")
+    p.add_argument("--long-memory", action="store_true",
+                   help="GRU and LSTM only: start the gates with memories of 1 to 784 steps")
     p.add_argument("--permuted", action="store_true", help="permuted sequential MNIST")
     p.add_argument("--perm-seed", type=int, default=0, help="seed of the fixed pixel permutation")
     p.add_argument("--epochs", type=int, default=10)
@@ -319,7 +321,7 @@ def main(argv=None):
         if args.compile:
             model.compile_step()
     else:
-        model = build_model(args.model, 1, n_hidden, 10)
+        model = build_model(args.model, 1, n_hidden, 10, memory_steps=784 if args.long_memory else None)
     model.to(device)
     net = model
     if world > 1:
