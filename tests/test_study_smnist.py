@@ -18,7 +18,7 @@ def finish(folder, s, seed, val, test=None):
 
 def test_every_setting_has_its_own_name():
     names = [study.settings_name(s) for s in study.screen_settings()]
-    assert len(names) == len(set(names)) == 24
+    assert len(names) == len(set(names)) == 32
 
 
 def test_stages_pass_on_the_best_settings(tmp_path):

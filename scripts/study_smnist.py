@@ -48,8 +48,13 @@ def screen_settings(model="horn"):
     if model != "horn":
         return [dict(nodes=MATCHED_SIZES["10k"][model], long_memory=long_memory, lr=lr, epochs=8)
                 for lr, long_memory in itertools.product((0.03, 0.01, 0.003), (True, False))]
+    grid = list(itertools.product((0.01, 0.003), (0.01, 0.003, 0.001), (1, 4), (ALL, "")))
+    # Added after the grid had run: its best learning rate and spread were the largest ones in it.
+    # A spread above 8.9 is not possible, the fastest nodes would pass omega h = 2 and be unstable.
+    grid += [(lr, 0.003, spread, learn)
+             for lr, spread in ((0.01, 8), (0.02, 8), (0.02, 4), (0.03, 4)) for learn in (ALL, "")]
     return [dict(nodes=94, learn=learn, spread=spread, gamma=gamma, lr=lr, epochs=8)
-            for lr, gamma, spread, learn in itertools.product((0.01, 0.003), (0.01, 0.003, 0.001), (1, 4), (ALL, ""))]
+            for lr, gamma, spread, learn in grid]
 
 
 def finished(folder):
