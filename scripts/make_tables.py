@@ -93,21 +93,43 @@ def beat_tempo(results):
         ["Training", "Tempos", "Beat found", "Mean error (Hz)", "Largest error (Hz)"], rows)
 
 
+def span(values, digits=0):
+    """Median and range, as 'median (lowest to highest)'."""
+    return f"{statistics.median(values):.{digits}f} ({min(values):.{digits}f} to {max(values):.{digits}f})"
+
+
 def beat_mechanism(results):
+    runs, rows = beat_runs(results), []
+    seconds = runs[0][2]["seconds_followed"]
+    for label, _, analysis in runs:
+        for m in analysis["members"]:
+            trained = [b for b in m["beats"] if b["set"] == "train"]
+            ends = sorted({round(b["late_hz"]) for b in trained if b["oscillates_at_end"]})
+            kept = [analysis["seconds_followed"] if b["kept_s"] is None else b["kept_s"] for b in trained]
+            rows.append([label.capitalize(), m["member"] + 1, f"{m['max_radius_in_training_range']:.4f}",
+                         span(kept, 1), f"{sum(b['kept_s'] is None for b in trained)} of {len(trained)}",
+                         ", ".join(f"{hz}" for hz in ends) or "silent",
+                         ", ".join(f"{c['cue']:.2f}" for c in m["crossings"]) or "none"])
+    return (f"E5: what becomes of the seven trained tempos, followed for {seconds:g} s", table(
+        ["Training", "Network", "Largest spectral radius, training cues", "Tempo kept for (s), median and range",
+         f"Tempos still right after {seconds:g} s", "Rhythms left at the end (Hz)",
+         "Cues up to 3 where the radius passes 1"], rows))
+
+
+def beat_modes(results):
+    """Is there a weakly damped mode at each tempo? Radius of the least damped mode near it."""
     rows = []
     for label, _, analysis in beat_runs(results):
-        for m in analysis["members"]:
-            fitted = [d["fitted_decay_s"] for d in m["decay"] if d["fitted_decay_s"] is not None]
-            two_states = [r["cue"] for r in m["sweep"] if (r["late_size_after_beat"] > analysis["persists_above"])
-                          != (r["late_size_from_fixed_point"] > analysis["persists_above"])]
-            rows.append([label.capitalize(), m["member"] + 1, f"{m['max_radius_in_training_range']:.4f}",
-                         f"{sum(d['persists'] for d in m['decay'])} of {len(m['decay'])}",
-                         f"{min(fitted):.2f} to {max(fitted):.2f}" if fitted else "does not fade",
-                         ", ".join(f"{c['cue']:.2f}" for c in m["crossings"]) or "none", len(two_states)])
-    seconds = beat_runs(results)[0][2]["seconds_followed"]
-    return f"E5: how the beat is kept, followed for {seconds:g} s", table(
-        ["Training", "Network", "Largest spectral radius, training cues", "Training tempos that persist",
-         "Fitted decay time (s)", "Cues where the radius passes 1", "Cues where the start decides"], rows)
+        for title, names in (("trained", ("train",)), ("new", ("interpolation", "extrapolation"))):
+            beats = [b for m in analysis["members"] for b in m["beats"] if b["set"] in names]
+            modes = [(abs(b["mode_at_tempo"][0] - b["tempo_hz"]), b["mode_at_tempo"][1])
+                     for b in beats if b["mode_at_tempo"] is not None]
+            rows.append([label.capitalize(), title, f"{len(modes)} of {len(beats)}",
+                         f"{statistics.median(d for d, _ in modes):.3f}",
+                         f"{statistics.median(r for _, r in modes):.4f}"])
+    tolerance = beat_runs(results)[0][2]["tempo_tolerance_hz"]
+    return f"E5: the least damped mode within {tolerance:g} Hz of each tempo, medians over three networks", table(
+        ["Training", "Tempos", "Mode found", "Distance from the tempo (Hz)", "Radius"], rows)
 
 
 def update_readme(readme, text):
@@ -118,7 +140,7 @@ def update_readme(readme, text):
     readme.write_text(before + start + "\n\n" + text + "\n" + end + rest.split(end)[1])
 
 
-TABLES = [parity, step_times, two_gpus, smnist, beat_tempo, beat_mechanism]
+TABLES = [parity, step_times, two_gpus, smnist, beat_tempo, beat_mechanism, beat_modes]
 
 
 def main(argv=None):

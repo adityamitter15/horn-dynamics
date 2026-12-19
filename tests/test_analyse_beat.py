@@ -83,7 +83,15 @@ def test_script_tells_ringing_from_a_limit_cycle(tmp_path, self_coupling, persis
     analyse_beat.main([str(tmp_path), "--seconds", "15", "--cue-max", "0.8", "--cue-step", "0.1"])
     member = json.loads((tmp_path / "analysis.json").read_text())["members"][0]
 
-    assert all(d["persists"] == persists for d in member["decay"])
+    assert [b["tempo_hz"] for b in member["beats"] if b["set"] == "train"] == [2, 3, 4, 5, 6, 7, 8]
+    for beat in member["beats"]:
+        # the oscillator has one tempo of its own, 5 Hz, so it can only ever keep that one
+        assert beat["oscillates_at_end"] == persists
+        assert (beat["kept_s"] is None) == (persists and beat["tempo_hz"] == 5)
+        if persists:
+            assert beat["late_hz"] == pytest.approx(5, abs=0.1)
+        else:  # without coupling the only mode is the 5 Hz oscillator
+            assert (beat["mode_at_tempo"] is not None) == (beat["tempo_hz"] == 5)
     for row in member["sweep"]:
         assert (row["radius"] > 1) == persists
         assert (row["late_size_after_beat"] > 0.1) == persists
@@ -91,3 +99,16 @@ def test_script_tells_ringing_from_a_limit_cycle(tmp_path, self_coupling, persis
         assert row["late_size_from_fixed_point"] == pytest.approx(
             row["late_size_after_beat"], rel=0.01, abs=0.01)
     assert member["nodes"]["share"]["5"] == [1.0]
+
+
+def test_tempo_tracking_sees_a_beat_change_tempo():
+    t = np.arange(4000) * DT  # 20 s: 3 Hz for 10 s, then 7 Hz
+    signal = np.where(t < 10, np.cos(2 * math.pi * 3 * t), np.cos(2 * math.pi * 7 * t))
+    centres, hz, sizes = D.track_frequency(signal, DT, window_s=2.0, hop_s=0.5)
+    assert centres[0] == pytest.approx(1.0) and centres[1] - centres[0] == pytest.approx(0.5)
+    assert hz[0] == pytest.approx(3, abs=0.02) and hz[-1] == pytest.approx(7, abs=0.02)
+    assert sizes == pytest.approx(2.0, abs=0.01)
+    assert analyse_beat.kept_for(centres, hz, sizes, 3.0) == pytest.approx(10, abs=0.6)
+    assert analyse_beat.kept_for(centres, hz, sizes, 7.0) == pytest.approx(1.0)
+    assert analyse_beat.kept_for(centres[:10], hz[:10], sizes[:10], 3.0) is None
+    assert analyse_beat.kept_for(centres, hz, sizes * 0.01, 3.0) == pytest.approx(1.0)

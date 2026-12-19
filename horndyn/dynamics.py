@@ -124,11 +124,13 @@ def spectrum_at_fixed_point(net: Net, d: torch.Tensor, dt_s: float) -> Spectrum:
 
 
 def simulate(net: Net, u_const: torch.Tensor, steps: int, x0_scale: float = 1e-3,
-             seed: int = 0, u_seq: Optional[torch.Tensor] = None, from_fixed_point: bool = False):
+             seed: int = 0, u_seq: Optional[torch.Tensor] = None, from_fixed_point: bool = False,
+             keep_x: bool = True):
     """Run one network with constant input (or an input sequence).
 
     Starts from a small random state, or from the fixed point of u_const plus
-    that small perturbation. Returns readout [steps, n_out] and x [steps, n].
+    that small perturbation. Returns readout [steps, n_out] and x [steps, n]
+    (None with keep_x=False, which saves memory in long runs).
     """
     gen = torch.Generator().manual_seed(seed)
     d_const = input_drive(net, u_const)
@@ -140,9 +142,10 @@ def simulate(net: Net, u_const: torch.Tensor, steps: int, x0_scale: float = 1e-3
     for t in range(steps):
         d = input_drive(net, u_seq[t]) if u_seq is not None else d_const
         x, y = step(net, x, y, d)
-        xs.append(x)
+        if keep_x:
+            xs.append(x)
         outs.append(x @ net.w_ho.T + net.b_ho)
-    return torch.stack(outs).numpy(), torch.stack(xs).numpy()
+    return torch.stack(outs).numpy(), torch.stack(xs).numpy() if keep_x else None
 
 
 def dominant_frequency(signal: np.ndarray, dt_s: float, fmin: float = 0.5) -> float:
@@ -218,6 +221,19 @@ def fit_decay(times_s: np.ndarray, sizes: np.ndarray, floor: float = 1e-6):
     spread = np.sum((logs - logs.mean()) ** 2)
     r2 = 1 - np.sum((logs - slope * t - intercept) ** 2) / spread if spread > 0 else math.nan
     return (-1 / slope if slope < 0 else math.inf), float(r2)
+
+
+def track_frequency(signal: np.ndarray, dt_s: float, window_s: float, hop_s: float):
+    """Strongest frequency of a signal [T] in sliding windows.
+
+    Returns the window centres in seconds, the frequencies and the peak-to-peak sizes.
+    """
+    window, hop = int(round(window_s / dt_s)), int(round(hop_s / dt_s))
+    starts = range(0, len(signal) - window + 1, hop)
+    parts = [np.asarray(signal[s:s + window]) for s in starts]
+    return (np.array([(s + window / 2) * dt_s for s in starts]),
+            np.array([dominant_frequency(part, dt_s) for part in parts]),
+            np.array([part.max() - part.min() for part in parts]))
 
 
 def radius_crossings(net: Net, drive_of_cue, cues: Sequence[float], dt_s: float, tol: float = 1e-6):

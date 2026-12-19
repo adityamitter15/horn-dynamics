@@ -200,31 +200,62 @@ def fig_beat_tempo(results):
 
 def fig_cue_sweep(results):
     runs = beat_runs(results)
-    fig, axes = plt.subplots(2, len(runs), figsize=(3.9 * len(runs), 4.8), sharex=True, sharey="row", squeeze=False)
+    fig, axes = plt.subplots(2, len(runs), figsize=(3.9 * len(runs), 5.0), sharex=True, sharey="row", squeeze=False)
     for col, (label, _, analysis) in enumerate(runs):
         top, bottom = axes[:, col]
         for ax in (top, bottom):
-            ax.axvspan(0.2, 0.8, color="#f2f2f2", linewidth=0, zorder=0)
-        for i, member in enumerate(analysis["members"]):
-            cues = [r["cue"] for r in member["sweep"]]
-            top.plot(cues, [r["radius"] for r in member["sweep"]], color=BLUE, linewidth=1.4)
-            for key, colour, size, name in (("late_size_after_beat", ORANGE, 6, "started by the pulses"),
-                                            ("late_size_from_fixed_point", BLUE, 3, "started at the fixed point")):
-                bottom.plot(cues, [r[key] for r in member["sweep"]], color=colour, linewidth=1.4,
-                            marker="o", markersize=size, label=name if i == 0 else None)
-        reference_line(top, 1.0, "1: the fixed point loses stability")
-        reference_line(bottom, 1.0, "1: size of the target beat")
+            ax.axvspan(2, 8, color="#f2f2f2", linewidth=0, zorder=0)
+        tempos = [r["tempo_hz"] for r in analysis["members"][0]["sweep"]]
+        bottom.plot(tempos, tempos, color=MUTED, linewidth=1.2, linestyle=(0, (5, 3)), zorder=1, label="tempo asked for")
+        left = 0
+        for member, marker, size in zip(analysis["members"], "osD", (80, 26, 16)):  # networks can share a rhythm
+            top.plot(tempos, [r["radius"] for r in member["sweep"]], color=BLUE, linewidth=1.2, marker=marker,
+                     markersize=3.5, label=f"network {member['member'] + 1}")
+            points = [(r["tempo_hz"], r["late_hz_after_beat"]) for r in member["sweep"]
+                      if r["late_size_after_beat"] > analysis["persists_above"]]
+            left += len(points)
+            if points:
+                bottom.scatter(*zip(*points), s=size, marker=marker, color=BLUE, edgecolor="white", linewidth=0.8, zorder=3)
+        if not left:
+            bottom.annotate("no oscillation left\nat any cue", (0.97, 0.06), xycoords="axes fraction", ha="right",
+                            color=MUTED, fontsize=8)
+        reference_line(top, 1.0, "above 1 the fixed point is unstable", side="right")
         top.set_title(label.capitalize())
-        bottom.set_xlabel("Cue")
+        bottom.set_xlabel("Tempo asked for by the cue (Hz)")
     axes[0, 0].set_ylabel("Spectral radius at the fixed point")
-    axes[1, 0].set_ylabel(f"Oscillation left after {runs[0][2]['seconds_followed']:g} s")
-    largest = max(r[k] for _, _, a in runs for m in a["members"] for r in m["sweep"]
-                  for k in ("late_size_after_beat", "late_size_from_fixed_point"))
-    axes[1, 0].set_ylim(-0.06, 1.2 * max(1.0, largest))
-    axes[1, 0].annotate("cues used in training", (0.5, 0.5), xycoords=("data", "axes fraction"), ha="center",
-                        va="center", color=MUTED, fontsize=8)
-    fig.legend(*axes[1, 0].get_legend_handles_labels(), loc="outside lower center", ncols=2, fontsize=8,
-               title="One line per network", title_fontsize=8)
+    axes[1, 0].set_ylabel(f"Rhythm after {runs[0][2]['seconds_followed']:g} s (Hz)")
+    axes[1, 0].annotate("tempos used\nin training", (5, 0.97), xycoords=("data", "axes fraction"), ha="center",
+                        va="top", color=MUTED, fontsize=8)
+    handles = [h for ax in (axes[0, 0], axes[1, 0]) for h in ax.get_legend_handles_labels()[0]]
+    fig.legend(handles=handles, loc="outside lower center", ncols=4, fontsize=8)
+    return fig
+
+
+def fig_tempo_kept(results):
+    """The strongest frequency over time after the pulses stop, one panel per network."""
+    runs = beat_runs(results)
+    n = len(runs[0][2]["members"])
+    fig, axes = plt.subplots(len(runs), n, figsize=(2.7 * n, 2.5 * len(runs) + 0.3), sharex=True, sharey=True,
+                             squeeze=False)
+    for row, (label, _, analysis) in enumerate(runs):
+        for ax, member in zip(axes[row], analysis["members"]):
+            for beat in (b for b in member["beats"] if b["set"] == "train"):
+                hz = np.array([np.nan if v is None else v for v in beat["hz"]])
+                t = analysis["tempo_window_s"] / 2 + np.arange(len(hz)) * analysis["window_s"]
+                ax.plot(t, hz, color=BLUE, linewidth=1.3, alpha=0.85)
+                if beat["kept_s"] is not None:  # where the tempo is lost
+                    ax.plot(beat["kept_s"], beat["tempo_hz"], "o", color=ORANGE, markersize=5,
+                            markeredgecolor="white", markeredgewidth=0.8, zorder=3)
+            ax.set_title(f"{label.capitalize()}\nnetwork {member['member'] + 1}" if ax is axes[row, 0]
+                         else f"network {member['member'] + 1}")
+            ax.set(xscale="log", ylim=(1, 9), yticks=range(2, 9), xlim=(0.9, analysis["seconds_followed"]))
+            ax.set_xticks([1, 10, 100], ["1", "10", "100"])
+        axes[row, 0].set_ylabel("Strongest rhythm (Hz)")
+    for ax in axes[-1]:
+        ax.set_xlabel("Seconds after the pulses stop")
+    fig.legend(handles=[plt.Line2D([], [], color=BLUE, linewidth=1.3, label="one line per trained tempo, drawn while it sounds"),
+                        plt.Line2D([], [], color=ORANGE, marker="o", linestyle="", markersize=5, label="tempo lost")],
+               loc="outside lower center", ncols=2, fontsize=8)
     return fig
 
 
@@ -247,30 +278,10 @@ def fig_eigenvalues(results):
     return fig
 
 
-def fig_decay(results):
-    runs = beat_runs(results)
-    fig, axes = plt.subplots(1, len(runs), figsize=(3.9 * len(runs), 3.2), sharex=True, sharey=True, squeeze=False)
-    for ax, (label, _, analysis) in zip(axes[0], runs):
-        for member in analysis["members"]:
-            for d in member["decay"]:
-                sizes = np.array([np.nan if v is None or v <= 0 else v for v in d["sizes"]])
-                t = (np.arange(len(sizes)) + 0.5) * analysis["window_s"]
-                ax.plot(t, sizes, color=BLUE, linewidth=0.9, alpha=0.6)
-        reference_line(ax, 1.0, "1: size of the target beat", side="right")
-        ax.set_yscale("log")
-        ax.set_ylim(1e-3, 5)
-        ax.set_xlim(0, analysis["seconds_followed"])
-        ax.set(title=label.capitalize(), xlabel="Seconds after the pulses stop")
-    axes[0, 0].set_ylabel("Size of the beat (peak to peak)")
-    n = sum(len(m["decay"]) for m in runs[0][2]["members"])
-    axes[0, -1].annotate(f"{n} lines: {len(runs[0][2]['members'])} networks, 7 tempos each", (0.98, 0.97),
-                         xycoords="axes fraction", ha="right", va="top", color=MUTED, fontsize=8)
-    return fig
-
-
 FIGURES = {"smnist_curves": fig_smnist, "throughput": fig_throughput, "omega_gamma_sweep": fig_sweep,
-           "beat_traces": fig_beat_traces, "beat_tempo": fig_beat_tempo, "cue_sweep": fig_cue_sweep,
-           "eigenvalues": fig_eigenvalues, "beat_decay": fig_decay}
+           "beat_traces": fig_beat_traces, "beat_tempo": fig_beat_tempo, "tempo_kept": fig_tempo_kept,
+           "cue_sweep": fig_cue_sweep,
+           "eigenvalues": fig_eigenvalues}
 
 
 def main(argv=None):
