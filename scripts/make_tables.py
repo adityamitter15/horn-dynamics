@@ -66,6 +66,29 @@ def two_gpus(results):
         ["HORNs", "Global batch", "1 GPU", "2 GPUs", "Speed-up"], rows)
 
 
+def larger_networks(results):
+    found = []
+    for one in (results / "e6" / "ddp").glob("*_1gpu"):
+        config = read_json(one / "config.json")
+        logs = [read_log(folder)[-1] for folder in (one, one.with_name(one.name[:-4] + "2gpu"))]
+        speed = [log["seqs_per_s"] for log in logs]
+        found.append((config["n_hidden"], config["args"]["batch_size"], f"{speed[0]:,.0f}", f"{speed[1]:,.0f}",
+                      f"{speed[1] / speed[0]:.2f}x"))
+    if not found:
+        raise Missing(results / "e6" / "ddp")
+    return "E6: the same comparison for larger networks, one HORN", table(
+        ["Nodes", "Global batch", "1 GPU", "2 GPUs", "Speed-up"], sorted(found))
+
+
+def hand_derived(results):
+    path = results / "e6" / "bench" / "bench.md"
+    if not path.is_file():
+        raise Missing(path)
+    bench = read_json(path.with_name("bench.json"))
+    return (f"E6: hand-derived backward pass against automatic differentiation (plain loop), "
+            f"batch {bench['args']['batch_size']}, {bench['device']}"), path.read_text().strip()
+
+
 def smnist(results):
     curves = smnist_curves(results)
     folders = {"HORN": [results / "e3" / "horn43_k3_seed1"],
@@ -232,7 +255,7 @@ def update_readme(readme, text):
     readme.write_text(before + start + "\n\n" + text + "\n" + end + rest.split(end)[1])
 
 
-TABLES = [parity, step_times, two_gpus, smnist, smnist_tuned, study_screen, study_confirm, study_final,
+TABLES = [parity, step_times, two_gpus, larger_networks, hand_derived, smnist, smnist_tuned, study_screen, study_confirm, study_final,
           beat_tempo, beat_mechanism, beat_modes, beat_conflict]
 
 

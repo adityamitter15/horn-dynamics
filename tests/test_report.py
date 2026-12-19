@@ -50,6 +50,17 @@ def test_two_gpu_table_gives_the_speed_up_of_the_last_epoch(tmp_path):
     assert "| 3 | 64 | 100 | 150 | 1.50x |" in make_tables.two_gpus(tmp_path)[1]
 
 
+def test_larger_network_table_is_in_order_of_size(tmp_path):
+    for nodes, one, two in ((1024, 100.0, 180.0), (43, 2000.0, 1800.0)):
+        for gpus, speed in ((1, one), (2, two)):
+            folder = tmp_path / "e6" / "ddp" / f"n{nodes}_{gpus}gpu"
+            folder.mkdir(parents=True)
+            (folder / "config.json").write_text(json.dumps({"n_hidden": nodes, "args": {"batch_size": 1024}}))
+            (folder / "log.jsonl").write_text(json.dumps({"seqs_per_s": speed}) + "\n")
+    rows = make_tables.larger_networks(tmp_path)[1].splitlines()[2:]
+    assert rows == ["| 43 | 1024 | 2,000 | 1,800 | 0.90x |", "| 1024 | 1024 | 100 | 180 | 1.80x |"]
+
+
 def test_mean_sd_of_one_value_has_no_spread():
     assert make_tables.mean_sd([0.5]) == "0.500 ± 0.000"
     with pytest.raises(make_figures.Missing):

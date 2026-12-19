@@ -15,7 +15,8 @@ def test_bench_writes_one_row_per_case_and_precision(tmp_path):
                 "--repeats", "2", "--no-compile", "--out", str(tmp_path)])
     with open(tmp_path / "bench.csv") as f:
         rows = list(csv.DictReader(f))
-    assert [r["case"] for r in rows] == ["ours", "ours", "ours x2", "ours x2", "GRU", "GRU"]
+    cases = ["ours", "ours, plain loop", "ours x2", "ours x2, plain loop", "GRU"]
+    assert [r["case"] for r in rows] == [c for c in cases for _ in range(2)]  # two precisions each
     for r in rows:
         assert float(r["step_ms"]) > 0
         assert abs(float(r["ms_per_model"]) - float(r["step_ms"]) / int(r["models"])) < 1e-2

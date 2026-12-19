@@ -1,6 +1,6 @@
 # Running the experiments on Kaggle
 
-The GPU experiments (E1 to E4) run in one Kaggle notebook on one node with two T4
+The GPU experiments (E1 to E4, and E6) run in one Kaggle notebook on one node with two T4
 GPUs. Kaggle runs a saved notebook on its own machines, so your computer does not
 need to stay on.
 
@@ -10,6 +10,7 @@ need to stay on.
 | E2 | Time per training step, and one GPU against two | `kaggle/e2_throughput.sh` |
 | E3 | HORN, GRU and LSTM on sequential MNIST at about 2.5k parameters, 3 seeds each | `kaggle/e3_smnist.sh` |
 | E4 | 16 HORNs in one ensemble: 4 natural frequencies by 4 dampings | `scripts/train_smnist.py --grid` |
+| E6 | One GPU against two as the network grows from 43 to 1024 nodes | `kaggle/e6_scaling.sh` |
 
 ## Steps
 
@@ -34,6 +35,14 @@ need to stay on.
 Every training run folder has a `config.json` with the commit, the arguments and the
 GPU. Checkpoints (`best.pt`) stay on Kaggle. Delete the token once the repository is
 public.
+
+E6 was added later and is not in the notebook. Run the first cell (it fetches the code),
+then this in a new cell, and unpack the zip in the same way:
+
+```
+!bash kaggle/e6_scaling.sh /kaggle/working/e6
+!cd /kaggle/working && zip -qr e6.zip e6 -x "*.pt"
+```
 
 ## Notes
 

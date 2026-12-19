@@ -75,9 +75,10 @@ def build_cases(args, device):
     nodes = MATCHED_SIZES[args.size]["horn"]
     horn = dict(h=H, alpha=ALPHA, omega=omega, gamma=GAMMA, seed=0)
 
-    def ours(k, compiled):
+    def ours(k, compiled, use_scan=True):
         def build():
             model = HORN(1, nodes, 10, ensemble=k, **horn)
+            model.use_scan = use_scan
             if compiled:
                 model.compile_step()
             return model
@@ -92,10 +93,13 @@ def build_cases(args, device):
         cases.append(("reference", 1,
                       lambda: reference.HORN(1, nodes, 10, H, ALPHA, omega, GAMMA, str(device)),
                       lambda model, u: model(u)["output"][None]))
+    # Mixed precision and torch.compile always use the plain loop (see horndyn/model.py).
     cases.append(("ours", 1, ours(1, False), call))
+    cases.append(("ours, plain loop", 1, ours(1, False, use_scan=False), call))
     cases.append(("ours compiled", 1, ours(1, True), call))
     for k in args.ensembles:
         cases.append((f"ours x{k}", k, ours(k, False), call))
+        cases.append((f"ours x{k}, plain loop", k, ours(k, False, use_scan=False), call))
         cases.append((f"ours x{k} compiled", k, ours(k, True), call))
     cases.append(("GRU", 1, lambda: GatedRNN("gru", 1, MATCHED_SIZES[args.size]["gru"], 10), call))
     if args.no_compile:
