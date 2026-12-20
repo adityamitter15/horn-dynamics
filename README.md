@@ -94,7 +94,7 @@ and a falling learning rate, which I did not test one by one.
 **A GRU and an LSTM get there too.** They went through the same three stages with the same
 recipe. On the test set, with about 10,000 parameters, a GRU gets 98.6 ± 0.1% and an LSTM
 98.6 ± 0.1%, so the three are level. With about 2,500 they are level as well: 97.9 ± 0.5% for
-the GRU and 97.5 ± 0.2% for the LSTM. The gap I started with came from the settings. The LSTM
+the GRU and 97.5 ± 0.2% for the LSTM. So the gap I started with came from the settings. The LSTM
 needs gates that start with a range of memory lengths, or it hardly learns. I tried 32 settings
 for HORN and 7 each for the other two, so the search was not an even one.
 
@@ -102,8 +102,13 @@ for HORN and 7 each for the other two, so the search was not an even one.
 `omega h < 2 sqrt(1 - h gamma)`, a period of a little over pi steps. In four of the five
 94-node runs training pushed a node past that limit, and the loss was not a number for two to
 seven epochs before the run recovered. With periods from 3.5 to 224 steps it never recovered,
-which is the 0.0978 in the first study table. `--min-period 4` now keeps every node on the safe
-side.
+which is the 0.0978 in the first study table. So I added `--min-period 4`, which stops a node
+from getting faster than one period in 4 steps, and repeated the last stage with the same seeds.
+None of the ten runs broke, and the test accuracy is the same within the spread.
+
+![Validation error while the three models train](figures/study.png)
+
+The figure shows HORN with that limit.
 
 ## The model
 
@@ -272,9 +277,11 @@ Written by `scripts/make_tables.py` from the files in `results/`.
 | GRU-25 | 2360 | 30 | 0 of 5 | 0.6179 ± 0.1420 | 0.9820 ± 0.0036 | 0.9788 ± 0.0047 |
 | LSTM-22 | 2430 | 30 | 0 of 5 | 0.3670 ± 0.0559 | 0.9804 ± 0.0013 | 0.9753 ± 0.0020 |
 | HORN-43 | 2547 | 30 | 0 of 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
+| HORN-43, periods of at least 4 steps | 2547 | 30 | 0 of 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
 | GRU-54 | 9784 | 30 | 0 of 5 | 0.7908 ± 0.1249 | 0.9888 ± 0.0007 | 0.9864 ± 0.0012 |
 | LSTM-47 | 9880 | 30 | 0 of 5 | 0.4695 ± 0.1153 | 0.9877 ± 0.0012 | 0.9856 ± 0.0010 |
 | HORN-94 | 10350 | 30 | 4 of 5 | 0.8676 ± 0.0072 | 0.9880 ± 0.0018 | 0.9861 ± 0.0015 |
+| HORN-94, periods of at least 4 steps | 10350 | 30 | 0 of 5 | 0.8676 ± 0.0072 | 0.9884 ± 0.0010 | 0.9864 ± 0.0012 |
 
 ### E5: tempo produced after the pulses stop, three networks per row
 
