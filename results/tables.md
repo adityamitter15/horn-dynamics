@@ -99,12 +99,12 @@
 | LSTM | long-memory start, lr 0.003 | 20 | 3 | 0.9713 ± 0.0062 |
 | LSTM | default start, lr 0.003 | 20 | 3 | 0.4923 ± 0.3028 |
 
-### Study, stage 3: the chosen settings with new seeds, scored once on the test set
+### Study, stage 3: the chosen settings with new seeds, on the test set
 
-| Model | Parameters | Epochs | Seeds | Validation, epoch 1 | Best validation | Test |
+| Model | Parameters | Epochs | Runs with a NaN loss on the way | Validation, epoch 1 | Best validation | Test |
 |---|---|---|---|---|---|---|
-| HORN-43 | 2547 | 30 | 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
-| HORN-94 | 10350 | 30 | 5 | 0.8676 ± 0.0072 | 0.9880 ± 0.0018 | 0.9861 ± 0.0015 |
+| HORN-43 | 2547 | 30 | 0 of 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
+| HORN-94 | 10350 | 30 | 4 of 5 | 0.8676 ± 0.0072 | 0.9880 ± 0.0018 | 0.9861 ± 0.0015 |
 
 ### E5: tempo produced after the pulses stop, three networks per row
 

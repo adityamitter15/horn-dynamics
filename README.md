@@ -70,6 +70,39 @@ with as many parameters.
 
 ![Two GPUs against one as the network grows](figures/two_gpus.png)
 
+## Reading MNIST one pixel at a time
+
+In sequential MNIST the network sees one pixel per step, 784 in all, and names the digit at
+the end. With the settings from the authors' code and 10 epochs, my 43-node HORN gets 92.9%
+on the test set and a GRU of the same size gets 95.6%. I wanted to see how much of that gap
+was the model and how much was the settings.
+
+I chose new settings in three stages: 32 of them with one seed, the best few again with three
+seeds, then the winner with five new seeds. Every choice was made on 5,000 held-out training
+images. Only the winner was scored on the test set.
+
+**What helped most was giving each oscillator its own period.** In the original settings they
+all have the same one, 28 steps, which is one row of the image. Drawing the periods between 7
+and 112 steps instead took a 94-node network from 97.2% to 98.6% on the validation images. The
+paper also finds that mixed networks do better. Letting training adjust each node's period,
+damping and gain added a little more, 98.8%.
+
+With those settings and 30 epochs, HORNs with 43 nodes get 97.8 ± 0.3% on the test set, and
+with 94 nodes 98.6 ± 0.2%. The gain over 92.9% also includes longer training, gradient clipping
+and a falling learning rate, which I did not test one by one.
+
+**A GRU and an LSTM get there too.** With the same recipe and about 10,000 parameters, the
+three are level on the validation images after 20 epochs: HORN 98.8%, GRU 98.7%, LSTM 98.6%.
+The LSTM needs gates that start with a range of memory lengths, or it hardly learns. I tried 32
+settings for HORN and 7 each for the other two, so the search was not an even one.
+
+**Learned periods can break the network.** One step of an oscillator is stable only while
+`omega h < 2 sqrt(1 - h gamma)`, a period of a little over pi steps. In four of the five
+94-node runs training pushed a node past that limit, and the loss was not a number for two to
+seven epochs before the run recovered. With periods from 3.5 to 224 steps it never recovered,
+which is the 0.0978 in the first study table. `--min-period 4` now keeps every node on the safe
+side.
+
 ## The model
 
 Each node is an oscillator with position x and velocity y, stepped with symplectic Euler:
@@ -230,12 +263,12 @@ Written by `scripts/make_tables.py` from the files in `results/`.
 | LSTM | long-memory start, lr 0.003 | 20 | 3 | 0.9713 ± 0.0062 |
 | LSTM | default start, lr 0.003 | 20 | 3 | 0.4923 ± 0.3028 |
 
-### Study, stage 3: the chosen settings with new seeds, scored once on the test set
+### Study, stage 3: the chosen settings with new seeds, on the test set
 
-| Model | Parameters | Epochs | Seeds | Validation, epoch 1 | Best validation | Test |
+| Model | Parameters | Epochs | Runs with a NaN loss on the way | Validation, epoch 1 | Best validation | Test |
 |---|---|---|---|---|---|---|
-| HORN-43 | 2547 | 30 | 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
-| HORN-94 | 10350 | 30 | 5 | 0.8676 ± 0.0072 | 0.9880 ± 0.0018 | 0.9861 ± 0.0015 |
+| HORN-43 | 2547 | 30 | 0 of 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
+| HORN-94 | 10350 | 30 | 4 of 5 | 0.8676 ± 0.0072 | 0.9880 ± 0.0018 | 0.9861 ± 0.0015 |
 
 ### E5: tempo produced after the pulses stop, three networks per row
 
@@ -287,8 +320,8 @@ Written by `scripts/make_tables.py` from the files in `results/`.
 - A search from two starting points per cue can miss other attractors.
 - New tempos are less reliable than trained ones, and tempos outside the training range
   mostly fail.
-- The sequential MNIST runs use the settings of the authors' HORN code for every model, so
-  the GRU and LSTM are not tuned.
+- E3 uses the settings of the authors' HORN code for every model, so the GRU and LSTM are not
+  tuned there. The study tunes all three, but HORN got more settings to try.
 
 ## Next steps
 
