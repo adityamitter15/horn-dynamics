@@ -118,13 +118,12 @@ def test_study_tables(tmp_path):
     assert "| HORN-94 | 10350 | 2 | 0 of 2 | 0.7000 ± 0.0000 | 0.8100 ± 0.0141 | 0.7600 ± 0.0141 |" in body
     assert "| LSTM-47 | 9974 | 2 | 0 of 2 | 0.2000 ± 0.0000 | 0.9000 ± 0.0000 | 0.8500 ± 0.0000 |" in body
 
+    figures = ["--results", str(tmp_path), "--out", str(tmp_path / "figures")]
+    write_study_run(tmp_path, "study_gru", "final", {**lstm, "nodes": 54}, 1, [0.5, 0.9], 0.9)
+    assert make_figures.main(figures) == []  # no comparison until every model has its runs
     write_study_run(tmp_path, "study", "bounded", {**wide, "min_period": 4}, 1, [0.7, 0.9], 0.8, 10350)
+    assert make_figures.main(figures) == ["study"]
     folder = next((tmp_path / "study" / "bounded").iterdir())
     (folder / "log.jsonl").write_text((folder / "log.jsonl").read_text().replace("1.0", "NaN", 1))
     row = "| HORN-94, periods of at least 4 steps | 10350 | 2 | 1 of 1 | 0.7000 ± 0.0000 | 0.9000 ± 0.0000 | 0.8000 ± 0.0000 |"
     assert row in make_tables.study_final(tmp_path)[1]
-
-    figures = ["--results", str(tmp_path), "--out", str(tmp_path / "figures")]
-    assert make_figures.main(figures) == []  # no comparison until every model has its runs
-    write_study_run(tmp_path, "study_gru", "final", {**lstm, "nodes": 54}, 1, [0.5, 0.9], 0.9)
-    assert make_figures.main(figures) == ["study"]

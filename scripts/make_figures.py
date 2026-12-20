@@ -104,14 +104,15 @@ def fig_smnist(results):
 
 
 def fig_study(results):
-    """Validation error during the final stage of study_smnist.py, one panel per network size."""
+    """Validation error during the last stage of study_smnist.py, one panel per network size. For HORN
+    these are the runs with limited periods, in which the loss stays finite."""
     runs = {}
-    for model, name in (("HORN", "study"), ("GRU", "study_gru"), ("LSTM", "study_lstm")):
-        for path in sorted((results / name / "final").glob("*/summary.json")):
+    for model, name in (("HORN", "study/bounded"), ("GRU", "study_gru/final"), ("LSTM", "study_lstm/final")):
+        for path in sorted((results / name).glob("*/summary.json")):
             nodes = read_json(path.with_name("config.json"))["n_hidden"]
             runs.setdefault(model, {}).setdefault(nodes, []).append([r["val_acc"][0] for r in read_log(path.parent)])
         if model not in runs:
-            raise Missing(results / name / "final")
+            raise Missing(results / name)
     n_sizes = len(runs["HORN"])
     fig, axes = plt.subplots(1, n_sizes, figsize=(3.7 * n_sizes, 3.4), sharey=True, squeeze=False)
     for i, ax in enumerate(axes[0]):
