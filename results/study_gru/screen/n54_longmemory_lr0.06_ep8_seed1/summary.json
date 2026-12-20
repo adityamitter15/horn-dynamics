@@ -1,0 +1,1 @@
+{"run": "n54_longmemory_lr0.06_ep8_seed1", "total_time_s": 1440.1, "best_val_acc_mean": 0.9836, "test_acc_mean": null, "test_acc_sd": null, "members": [{"omega": 0.2243994752564138, "gamma": 0.01, "alpha": 0.04, "best_epoch": 8, "best_val_acc": 0.9836, "test_acc": null, "test_loss": null}]}

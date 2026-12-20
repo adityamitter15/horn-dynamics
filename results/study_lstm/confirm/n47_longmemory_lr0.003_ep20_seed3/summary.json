@@ -1,0 +1,1 @@
+{"run": "n47_longmemory_lr0.003_ep20_seed3", "total_time_s": 3102.3, "best_val_acc_mean": 0.9646, "test_acc_mean": null, "test_acc_sd": null, "members": [{"omega": 0.2243994752564138, "gamma": 0.01, "alpha": 0.04, "best_epoch": 17, "best_val_acc": 0.9646, "test_acc": null, "test_loss": null}]}
