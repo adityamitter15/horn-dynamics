@@ -1,0 +1,1 @@
+{"epochs": 30, "gamma": 0.003, "learn": "omega,gamma,alpha", "lr": 0.01, "nodes": 43, "spread": 4}
