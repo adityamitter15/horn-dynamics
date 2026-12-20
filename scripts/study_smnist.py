@@ -3,11 +3,16 @@
     python scripts/study_smnist.py screen     many settings, few epochs, one seed
     python scripts/study_smnist.py confirm    the best settings again, longer, three seeds
     python scripts/study_smnist.py final      the chosen setting at several sizes, with the test set
+    python scripts/study_smnist.py bounded    HORN only: the final stage again, with a limit on the learned periods
 
 With --model gru or --model lstm the same stages run for a GRU or LSTM: same training recipe,
 same selection rule, same seeds, about the same number of parameters.
 
-Settings are chosen on 5,000 held-out training images. Only the final stage looks at the
+The bounded stage was added after the final one: in some of those runs an oscillator became so
+fast that the update was unstable, and the loss was not a number for a few epochs. No other
+setting differs.
+
+Settings are chosen on 5,000 held-out training images. Only the last two stages look at the
 test set. Runs that are already finished are skipped, so a stage can be stopped and
 started again. Results go to results/study/<stage>/<run> for HORN and to
 results/study_gru and results/study_lstm for the other two.
@@ -34,6 +39,9 @@ from horndyn.training import fmt_time  # noqa: E402
 ALL = "omega,gamma,alpha"
 COMMON = ["--batch-size", "64", "--workers", "0", "--val-size", "5000", "--clip", "1", "--cosine"]
 SEEDS = {"screen": (1,), "confirm": (1, 2, 3), "final": (11, 12, 13, 14, 15)}  # the final seeds are new
+SEEDS["bounded"] = SEEDS["final"]
+TEST_STAGES = ("final", "bounded")
+MIN_PERIOD = 4  # steps; the update is unstable below a little over pi
 
 
 def settings_name(s):
@@ -41,7 +49,8 @@ def settings_name(s):
         start = "longmemory" if s["long_memory"] else "default"
         return f"n{s['nodes']}_{start}_lr{s['lr']:g}_ep{s['epochs']}"
     learn = "learned" if s["learn"] else "fixed"
-    return f"n{s['nodes']}_{learn}_spread{s['spread']:g}_gamma{s['gamma']:g}_lr{s['lr']:g}_ep{s['epochs']}"
+    name = f"n{s['nodes']}_{learn}_spread{s['spread']:g}_gamma{s['gamma']:g}_lr{s['lr']:g}_ep{s['epochs']}"
+    return name + (f"_minperiod{s['min_period']:g}" if "min_period" in s else "")
 
 
 def screen_settings(model="horn"):
@@ -94,9 +103,10 @@ def command(s, seed, stage, out, data, model="horn"):
            "--lr", s["lr"], "--epochs", s["epochs"], "--seed", seed, "--data", data, "--out", out]
     if model == "horn":
         cmd += ["--learn", s["learn"], "--omega-spread", s["spread"], "--gamma", s["gamma"]]
+        cmd += ["--min-period", s["min_period"]] if "min_period" in s else []
     elif s["long_memory"]:
         cmd.append("--long-memory")
-    return [str(c) for c in cmd + ([] if stage == "final" else ["--skip-test"])]
+    return [str(c) for c in cmd + ([] if stage in TEST_STAGES else ["--skip-test"])]
 
 
 def run_all(jobs, n_parallel):
@@ -130,14 +140,18 @@ def main(argv=None):
     p.add_argument("--jobs", type=int, default=8, help="runs at the same time, one thread each")
     p.add_argument("--results", help="default: results/study, or results/study_<model> for a GRU or LSTM")
     p.add_argument("--data", default=str(REPO / "data"))
-    p.add_argument("--sizes", default="2.5k,10k", help="parameter budgets in the final stage")
+    p.add_argument("--sizes", default="2.5k,10k", help="parameter budgets in the last two stages")
     p.add_argument("--final-epochs", type=int, default=30)
     args = p.parse_args(argv)
+    if args.stage == "bounded" and args.model != "horn":
+        p.error("only HORN has periods to limit")
 
     results = Path(args.results or REPO / "results" / ("study" if args.model == "horn" else f"study_{args.model}"))
     sizes = [MATCHED_SIZES[size][args.model] for size in args.sizes.split(",")]
     settings = (screen_settings(args.model) if args.stage == "screen" else confirm_settings(results) if args.stage == "confirm"
                 else final_settings(results, sizes, args.final_epochs))
+    if args.stage == "bounded":
+        settings = [{**s, "min_period": MIN_PERIOD} for s in settings]
     jobs = []
     for seed, s in itertools.product(SEEDS[args.stage], settings):
         out = results / args.stage / f"{settings_name(s)}_seed{seed}"

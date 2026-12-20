@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import study_smnist as study  # noqa: E402
@@ -39,7 +41,7 @@ def test_stages_pass_on_the_best_settings(tmp_path):
 def test_only_the_final_stage_uses_the_test_set():
     s = study.screen_settings()[0]
     for stage in study.SEEDS:
-        assert ("--skip-test" in study.command(s, 1, stage, "out", "data")) == (stage != "final")
+        assert ("--skip-test" in study.command(s, 1, stage, "out", "data")) == (stage not in ("final", "bounded"))
     assert not set(study.SEEDS["final"]) & set(study.SEEDS["screen"] + study.SEEDS["confirm"])
 
 
@@ -55,3 +57,13 @@ def test_gated_models_go_through_the_same_stages(tmp_path):
         lstm = study.command(s, 1, "screen", "out", "data", "lstm")
         assert ("--long-memory" in lstm) == s["long_memory"]
         assert all(option in horn and option in lstm for option in study.COMMON + ["--skip-test"])
+
+
+def test_the_bounded_stage_changes_only_the_limit():
+    plain = study.screen_settings()[0]
+    bounded = {**plain, "min_period": study.MIN_PERIOD}
+    assert study.settings_name(bounded) == study.settings_name(plain) + "_minperiod4"
+    assert study.command(bounded, 11, "bounded", "out", "data") == (
+        study.command(plain, 11, "final", "out", "data") + ["--min-period", "4"])
+    with pytest.raises(SystemExit):
+        study.main(["bounded", "--model", "gru"])
