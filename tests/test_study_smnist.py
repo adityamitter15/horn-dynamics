@@ -45,7 +45,7 @@ def test_only_the_final_stage_uses_the_test_set():
 
 def test_gated_models_go_through_the_same_stages(tmp_path):
     settings = study.screen_settings("lstm")
-    assert len({study.settings_name(s) for s in settings}) == 6 and {s["nodes"] for s in settings} == {47}
+    assert len({study.settings_name(s) for s in settings}) == 7 and {s["nodes"] for s in settings} == {47}
     for i, s in enumerate(settings):
         finish(tmp_path / "screen", s, 1, 0.9 - i / 100 if s["long_memory"] else 0.3 + i / 100)
     chosen = study.confirm_settings(tmp_path)

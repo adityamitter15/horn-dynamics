@@ -46,8 +46,12 @@ def settings_name(s):
 
 def screen_settings(model="horn"):
     if model != "horn":
+        grid = list(itertools.product((0.03, 0.01, 0.003), (True, False)))
+        # Added after the grid had run: for both models its best learning rate was the largest one in it.
+        # The default start already fails to train at 0.03, so only the long-memory start goes higher.
+        grid.append((0.06, True))
         return [dict(nodes=MATCHED_SIZES["10k"][model], long_memory=long_memory, lr=lr, epochs=8)
-                for lr, long_memory in itertools.product((0.03, 0.01, 0.003), (True, False))]
+                for lr, long_memory in grid]
     grid = list(itertools.product((0.01, 0.003), (0.01, 0.003, 0.001), (1, 4), (ALL, "")))
     # Added after the grid had run: its best learning rate and spread were the largest ones in it.
     # A spread above 8.9 is not possible, the fastest nodes would pass omega h = 2 and be unstable.
