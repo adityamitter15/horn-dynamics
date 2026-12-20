@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import statistics
 import sys
 from pathlib import Path
@@ -171,16 +172,25 @@ def study_confirm(results):
 
 
 def study_final(results):
-    groups = {}
-    for model, s, folder in study_runs(results, "final"):
+    groups, runs = {}, study_runs(results, "final")
+    try:
+        runs += study_runs(results, "bounded")
+    except Missing:
+        pass
+    for model, s, folder in runs:
         config, member = read_json(folder / "config.json"), read_json(folder / "summary.json")["members"][0]
-        groups.setdefault((config["params_per_model"], f"{model}-{s['nodes']}", s["epochs"]), []).append(
-            ([row["val_acc"][0] for row in read_log(folder)], member["test_acc"]))
-    rows = [[name, params, epochs, len(found), mean_sd([val[0] for val, _ in found], 4),
-             mean_sd([max(val) for val, _ in found], 4), mean_sd([test for _, test in found], 4)]
+        log = read_log(folder)
+        name = f"{model}-{s['nodes']}" + (f", periods of at least {s['min_period']:g} steps" if "min_period" in s else "")
+        groups.setdefault((config["params_per_model"], name, s["epochs"]), []).append(
+            ([row["val_acc"][0] for row in log], member["test_acc"],
+             any(not math.isfinite(row["train_loss"][0]) for row in log)))
+    rows = [[name, params, epochs, f"{sum(nan for *_, nan in found)} of {len(found)}",
+             mean_sd([val[0] for val, *_ in found], 4), mean_sd([max(val) for val, *_ in found], 4),
+             mean_sd([test for _, test, _ in found], 4)]
             for (params, name, epochs), found in sorted(groups.items())]
-    return "Study, stage 3: the chosen settings with new seeds, scored once on the test set", table(
-        ["Model", "Parameters", "Epochs", "Seeds", "Validation, epoch 1", "Best validation", "Test"], rows)
+    return "Study, stage 3: the chosen settings with new seeds, on the test set", table(
+        ["Model", "Parameters", "Epochs", "Runs with a NaN loss on the way", "Validation, epoch 1", "Best validation",
+         "Test"], rows)
 
 
 def beat_tempo(results):

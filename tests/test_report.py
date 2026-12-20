@@ -16,7 +16,7 @@ def write_run(folder, val_acc, test_acc, n_hidden, params):
     """val_acc: one list of member accuracies per epoch."""
     folder.mkdir(parents=True)
     (folder / "log.jsonl").write_text("".join(
-        json.dumps({"epoch": e, "val_acc": acc}) + "\n" for e, acc in enumerate(val_acc, 1)))
+        json.dumps({"epoch": e, "val_acc": acc, "train_loss": [1.0]}) + "\n" for e, acc in enumerate(val_acc, 1)))
     (folder / "summary.json").write_text(json.dumps({"members": [{"test_acc": a} for a in test_acc]}))
     (folder / "config.json").write_text(json.dumps({"n_hidden": n_hidden, "params_per_model": params}))
 
@@ -115,8 +115,14 @@ def test_study_tables(tmp_path):
         write_study_run(tmp_path, "study_lstm", "final", lstm, seed, [0.2, 0.9], 0.85, 9974)
     assert "| HORN | spread 4, learned, damping 0.01, lr 0.01 | 2 | 2 | 0.8100 ± 0.0141 |" in make_tables.study_confirm(tmp_path)[1]
     body = make_tables.study_final(tmp_path)[1]
-    assert "| HORN-94 | 10350 | 2 | 2 | 0.7000 ± 0.0000 | 0.8100 ± 0.0141 | 0.7600 ± 0.0141 |" in body
-    assert "| LSTM-47 | 9974 | 2 | 2 | 0.2000 ± 0.0000 | 0.9000 ± 0.0000 | 0.8500 ± 0.0000 |" in body
+    assert "| HORN-94 | 10350 | 2 | 0 of 2 | 0.7000 ± 0.0000 | 0.8100 ± 0.0141 | 0.7600 ± 0.0141 |" in body
+    assert "| LSTM-47 | 9974 | 2 | 0 of 2 | 0.2000 ± 0.0000 | 0.9000 ± 0.0000 | 0.8500 ± 0.0000 |" in body
+
+    write_study_run(tmp_path, "study", "bounded", {**wide, "min_period": 4}, 1, [0.7, 0.9], 0.8, 10350)
+    folder = next((tmp_path / "study" / "bounded").iterdir())
+    (folder / "log.jsonl").write_text((folder / "log.jsonl").read_text().replace("1.0", "NaN", 1))
+    row = "| HORN-94, periods of at least 4 steps | 10350 | 2 | 1 of 1 | 0.7000 ± 0.0000 | 0.9000 ± 0.0000 | 0.8000 ± 0.0000 |"
+    assert row in make_tables.study_final(tmp_path)[1]
 
     figures = ["--results", str(tmp_path), "--out", str(tmp_path / "figures")]
     assert make_figures.main(figures) == []  # no comparison until every model has its runs
