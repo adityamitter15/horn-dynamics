@@ -82,6 +82,15 @@
 | 3.5 to 224 steps | fixed | 2 | 0.9826 | 0.02 | 0.003 |
 | 3.5 to 224 steps | learned | 2 | 0.0978 | 0.02 | 0.003 |
 
+### Study, stage 2: the best settings again, about 10k parameters
+
+| Model | Settings | Epochs | Seeds | Best validation |
+|---|---|---|---|---|
+| HORN | spread 4, learned, damping 0.003, lr 0.01 | 20 | 3 | 0.9878 ± 0.0005 |
+| HORN | spread 4, fixed, damping 0.003, lr 0.03 | 20 | 3 | 0.9859 ± 0.0004 |
+| HORN | spread 4, fixed, damping 0.003, lr 0.02 | 20 | 3 | 0.9850 ± 0.0023 |
+| HORN | spread 1, fixed, damping 0.001, lr 0.01 | 20 | 3 | 0.9715 ± 0.0002 |
+
 ### E5: tempo produced after the pulses stop, three networks per row
 
 | Training | Tempos | Beat found | Mean error (Hz) | Largest error (Hz) |
