@@ -91,10 +91,12 @@ With those settings and 30 epochs, HORNs with 43 nodes get 97.8 ± 0.3% on the t
 with 94 nodes 98.6 ± 0.2%. The gain over 92.9% also includes longer training, gradient clipping
 and a falling learning rate, which I did not test one by one.
 
-**A GRU and an LSTM get there too.** With the same recipe and about 10,000 parameters, the
-three are level on the validation images after 20 epochs: HORN 98.8%, GRU 98.7%, LSTM 98.6%.
-The LSTM needs gates that start with a range of memory lengths, or it hardly learns. I tried 32
-settings for HORN and 7 each for the other two, so the search was not an even one.
+**A GRU and an LSTM get there too.** They went through the same three stages with the same
+recipe. On the test set, with about 10,000 parameters, a GRU gets 98.6 ± 0.1% and an LSTM
+98.6 ± 0.1%, so the three are level. With about 2,500 they are level as well: 97.9 ± 0.5% for
+the GRU and 97.5 ± 0.2% for the LSTM. The gap I started with came from the settings. The LSTM
+needs gates that start with a range of memory lengths, or it hardly learns. I tried 32 settings
+for HORN and 7 each for the other two, so the search was not an even one.
 
 **Learned periods can break the network.** One step of an oscillator is stable only while
 `omega h < 2 sqrt(1 - h gamma)`, a period of a little over pi steps. In four of the five
@@ -267,7 +269,11 @@ Written by `scripts/make_tables.py` from the files in `results/`.
 
 | Model | Parameters | Epochs | Runs with a NaN loss on the way | Validation, epoch 1 | Best validation | Test |
 |---|---|---|---|---|---|---|
+| GRU-25 | 2360 | 30 | 0 of 5 | 0.6179 ± 0.1420 | 0.9820 ± 0.0036 | 0.9788 ± 0.0047 |
+| LSTM-22 | 2430 | 30 | 0 of 5 | 0.3670 ± 0.0559 | 0.9804 ± 0.0013 | 0.9753 ± 0.0020 |
 | HORN-43 | 2547 | 30 | 0 of 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
+| GRU-54 | 9784 | 30 | 0 of 5 | 0.7908 ± 0.1249 | 0.9888 ± 0.0007 | 0.9864 ± 0.0012 |
+| LSTM-47 | 9880 | 30 | 0 of 5 | 0.4695 ± 0.1153 | 0.9877 ± 0.0012 | 0.9856 ± 0.0010 |
 | HORN-94 | 10350 | 30 | 4 of 5 | 0.8676 ± 0.0072 | 0.9880 ± 0.0018 | 0.9861 ± 0.0015 |
 
 ### E5: tempo produced after the pulses stop, three networks per row
