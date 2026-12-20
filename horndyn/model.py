@@ -139,6 +139,18 @@ class HORN(nn.Module):
         return tuple(getattr(self, name) * torch.exp(getattr(self, f"{name}_shift"))
                      if name in self.learn else getattr(self, name) for name in ("alpha", "omega", "gamma"))
 
+    @torch.no_grad()
+    def limit_periods(self, min_steps: float) -> None:
+        """Slow down every learned oscillator whose period is shorter than min_steps time steps.
+
+        Training can push an oscillator past the point where the step itself is unstable,
+        omega h = 2 sqrt(1 - h gamma), a period of a little over pi steps. The drive is bounded
+        by the tanh, so this is the only way the state can grow without limit.
+        """
+        if "omega" in self.learn:
+            highest = torch.log(2 * math.pi / (min_steps * self.h * self.omega))
+            self.omega_shift.copy_(torch.minimum(self.omega_shift, highest))
+
     def compile_step(self, **kwargs) -> None:
         """Compile the per-step function with torch.compile (fuses the elementwise ops)."""
         self._step = torch.compile(horn_step, **kwargs)

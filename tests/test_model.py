@@ -249,3 +249,28 @@ def test_long_memory_start_keeps_the_state_for_1_to_t_steps(kind):
     memory = kept / (1 - kept)  # kept = m / (m + 1)
     assert 0.9 < memory.min() < 20 and 750 < memory.max() < steps
     assert memory.mean() == pytest.approx(steps / 2, rel=0.1)
+
+
+def test_a_learned_oscillator_is_only_safe_above_the_shortest_stable_period():
+    model = HORN(1, 5, 2, gamma=0.02, seed=0, learn=["omega"])
+    u = torch.rand(3000, 2, 1, generator=torch.Generator().manual_seed(0))
+    limit = 2 * math.sqrt(1 - 0.02)  # largest stable omega, from the 2 x 2 matrix of one uncoupled step
+
+    def largest_output(omega):
+        with torch.no_grad():
+            model.omega_shift[0, 2] = math.log(omega / model.omega[0, 2].item())
+            return model(u).abs().max().item()
+
+    assert largest_output(0.99 * limit) < 100
+    assert not largest_output(1.01 * limit) < 1e30  # infinite or not a number
+    model.limit_periods(4)
+    periods = 2 * math.pi / model.oscillators()[1][0]
+    assert periods.tolist() == pytest.approx([28, 28, 4, 28, 28])  # only the fast one is moved
+    with torch.no_grad():
+        assert model(u).abs().max().item() < 100
+
+
+def test_limiting_periods_leaves_fixed_oscillators_alone():
+    model = HORN(1, 5, 2, omega=2 * math.pi / 3.5, seed=0)
+    model.limit_periods(4)
+    assert (2 * math.pi / model.oscillators()[1]).flatten().tolist() == pytest.approx([3.5] * 5)

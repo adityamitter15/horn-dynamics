@@ -71,6 +71,9 @@ def parse_args(argv=None):
                         "drawn log-uniformly from [1/S, S]")
     p.add_argument("--learn", default="",
                    help="oscillator settings to train per node: a comma list of omega, gamma and alpha")
+    p.add_argument("--min-period", type=float,
+                   help="keep learned oscillators from getting faster than this many steps per period "
+                        "(below about 3.2 the update is unstable)")
     p.add_argument("--h", type=float, default=1.0, help="integration step")
     p.add_argument("--long-memory", action="store_true",
                    help="GRU and LSTM only: start the gates with memories of 1 to 784 steps")
@@ -223,7 +226,7 @@ def sync(device):
         torch.cuda.synchronize(device)
 
 
-def train_epoch(net, loader, opt, schedule, scaler, perm, device, args, epoch, rank, world, k):
+def train_epoch(net, model, loader, opt, schedule, scaler, perm, device, args, epoch, rank, world, k):
     """One pass over the training set. Returns the mean training loss of each member [K]."""
     net.train()
     loss_sum = torch.zeros(k, device=device)
@@ -248,6 +251,8 @@ def train_epoch(net, loader, opt, schedule, scaler, perm, device, args, epoch, r
                 torch.nn.utils.clip_grad_norm_(net.parameters(), args.clip)
         scaler.step(opt)
         scaler.update()
+        if args.model == "horn" and args.min_period:
+            model.limit_periods(args.min_period)
         if schedule:
             schedule.step()
         loss_sum += losses.detach()
@@ -366,7 +371,7 @@ def main(argv=None):
             torch.cuda.reset_peak_memory_stats(device)
         sync(device)
         start = time.time()
-        train_loss = train_epoch(net, train_dl, opt, schedule, scaler, perm, device, args, epoch, rank, world, k)
+        train_loss = train_epoch(net, model, train_dl, opt, schedule, scaler, perm, device, args, epoch, rank, world, k)
         sync(device)
         epoch_time = time.time() - start
         val_acc, val_loss = evaluate(model, val_dl, perm, device, args, world, k)

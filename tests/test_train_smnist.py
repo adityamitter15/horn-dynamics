@@ -154,3 +154,11 @@ def test_learned_oscillators_move_and_the_test_set_is_left_alone(tmp_path):
     assert members["fixed"]["period_steps"] == pytest.approx(start, abs=1e-2)
     assert members["learned"]["period_steps"] != pytest.approx(start, abs=1e-2)
     assert members["fixed"]["damping"] == [pytest.approx(0.01)] * 6 != members["learned"]["damping"]
+
+
+def test_min_period_holds_at_every_step(tmp_path):
+    train_smnist.main(["--nodes", "6", "--synthetic", "--limit-train", "64", "--epochs", "2", "--batch-size", "16",
+                       "--workers", "0", "--learn", "omega", "--lr", "0.1", "--min-period", "27.9", "--skip-test",
+                       "--out", str(tmp_path)])
+    periods = json.loads((tmp_path / "summary.json").read_text())["members"][0]["period_steps"]
+    assert min(periods) == pytest.approx(27.9, abs=2e-3) and max(periods) > 27.95
