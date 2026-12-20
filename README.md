@@ -221,6 +221,21 @@ Written by `scripts/make_tables.py` from the files in `results/`.
 | HORN | spread 4, fixed, damping 0.003, lr 0.03 | 20 | 3 | 0.9859 ± 0.0004 |
 | HORN | spread 4, fixed, damping 0.003, lr 0.02 | 20 | 3 | 0.9850 ± 0.0023 |
 | HORN | spread 1, fixed, damping 0.001, lr 0.01 | 20 | 3 | 0.9715 ± 0.0002 |
+| GRU | default start, lr 0.01 | 20 | 3 | 0.9873 ± 0.0014 |
+| GRU | long-memory start, lr 0.03 | 20 | 3 | 0.9870 ± 0.0003 |
+| GRU | long-memory start, lr 0.01 | 20 | 3 | 0.9854 ± 0.0003 |
+| GRU | long-memory start, lr 0.06 | 20 | 3 | 0.9693 ± 0.0293 |
+| LSTM | long-memory start, lr 0.01 | 20 | 3 | 0.9863 ± 0.0020 |
+| LSTM | long-memory start, lr 0.03 | 20 | 3 | 0.9850 ± 0.0017 |
+| LSTM | long-memory start, lr 0.003 | 20 | 3 | 0.9713 ± 0.0062 |
+| LSTM | default start, lr 0.003 | 20 | 3 | 0.4923 ± 0.3028 |
+
+### Study, stage 3: the chosen settings with new seeds, scored once on the test set
+
+| Model | Parameters | Epochs | Seeds | Validation, epoch 1 | Best validation | Test |
+|---|---|---|---|---|---|---|
+| HORN-43 | 2547 | 30 | 5 | 0.8242 ± 0.0358 | 0.9822 ± 0.0012 | 0.9780 ± 0.0034 |
+| HORN-94 | 10350 | 30 | 5 | 0.8676 ± 0.0072 | 0.9880 ± 0.0018 | 0.9861 ± 0.0015 |
 
 ### E5: tempo produced after the pulses stop, three networks per row
 
