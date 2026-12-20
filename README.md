@@ -141,6 +141,7 @@ as training K networks separately. The tests check this.
 | `horndyn/dynamics.py` | fixed point, Jacobian, spectrum, bifurcation search, decay fits |
 | `horndyn/tasks.py` | sequential MNIST and the beat-keeping task |
 | `scripts/train_smnist.py` | sequential MNIST training, on one process or several with DDP |
+| `scripts/study_smnist.py` | the accuracy study: which settings, in which stages |
 | `scripts/train_beat.py`, `scripts/analyse_beat.py` | the beat experiment and its analysis |
 | `scripts/bench.py`, `scripts/check_reference.py` | speed, and agreement with the authors' code |
 | `scripts/make_figures.py`, `scripts/make_tables.py` | every figure and table, from the saved results |
@@ -160,8 +161,15 @@ python scripts/analyse_beat.py results/beat/horn64_k3_seed1_cont3000
 python scripts/make_tables.py && python scripts/make_figures.py
 ```
 
-The beat runs take tens of minutes on a laptop CPU. The GPU runs are described in
-[kaggle/README.md](kaggle/README.md).
+The accuracy study is one command per stage (`screen`, `confirm`, `final`, and `bounded` for the
+limited periods), here for HORN. `--model gru` and `--model lstm` do the same for the other two:
+
+```
+python scripts/study_smnist.py screen --jobs 8
+```
+
+The beat runs take tens of minutes on a laptop CPU, the study about 100 core hours for all three
+models. The GPU runs are described in [kaggle/README.md](kaggle/README.md).
 
 ## Results
 

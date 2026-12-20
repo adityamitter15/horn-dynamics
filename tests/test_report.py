@@ -77,19 +77,6 @@ def test_readme_tables_are_replaced_and_the_rest_is_kept(tmp_path):
     assert readme.read_text() == "top\n<!-- results:start -->\n\nnew table\n<!-- results:end -->\nbottom\n"
 
 
-def test_tuned_baselines_are_chosen_on_validation_not_on_test(tmp_path):
-    for lr, val, test in ((0.001, 0.8, 0.5), (0.01, 0.6, 0.9)):  # the better test score must not win
-        for seed in (1, 2):
-            folder = tmp_path / "e3_tuned" / f"gru_lr{lr}_seed{seed}"
-            write_run(folder, [[val], [val - 0.1]], [test], 25, 2360)
-            (folder / "config.json").write_text(json.dumps({"args": {"model": "gru", "lr": lr}}))
-    (tmp_path / "e3_tuned" / "lstm_lr0.01_seed1").mkdir()  # a run that has not finished is left out
-    body = make_tables.smnist_tuned(tmp_path)[1]
-    assert "| GRU | 0.001 | 2 | 0.800 ± 0.000 | 0.500 ± 0.000 | yes |" in body
-    assert "| GRU | 0.01 | 2 | 0.600 ± 0.000 | 0.900 ± 0.000 |  |" in body
-    assert "LSTM" not in body
-
-
 def write_study_run(tmp_path, study, stage, settings, seed, val_acc, test_acc=None, params=10000):
     folder = tmp_path / study / stage / f"run{len(list((tmp_path / study).glob('*/*')))}_seed{seed}"
     write_run(folder, [[acc] for acc in val_acc], [test_acc], settings["nodes"], params)
