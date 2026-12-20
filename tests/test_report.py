@@ -117,3 +117,8 @@ def test_study_tables(tmp_path):
     body = make_tables.study_final(tmp_path)[1]
     assert "| HORN-94 | 10350 | 2 | 2 | 0.7000 ± 0.0000 | 0.8100 ± 0.0141 | 0.7600 ± 0.0141 |" in body
     assert "| LSTM-47 | 9974 | 2 | 2 | 0.2000 ± 0.0000 | 0.9000 ± 0.0000 | 0.8500 ± 0.0000 |" in body
+
+    figures = ["--results", str(tmp_path), "--out", str(tmp_path / "figures")]
+    assert make_figures.main(figures) == []  # no comparison until every model has its runs
+    write_study_run(tmp_path, "study_gru", "final", {**lstm, "nodes": 54}, 1, [0.5, 0.9], 0.9)
+    assert make_figures.main(figures) == ["study"]

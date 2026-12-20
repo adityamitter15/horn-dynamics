@@ -103,6 +103,33 @@ def fig_smnist(results):
     return fig
 
 
+def fig_study(results):
+    """Validation error during the final stage of study_smnist.py, one panel per network size."""
+    runs = {}
+    for model, name in (("HORN", "study"), ("GRU", "study_gru"), ("LSTM", "study_lstm")):
+        for path in sorted((results / name / "final").glob("*/summary.json")):
+            nodes = read_json(path.with_name("config.json"))["n_hidden"]
+            runs.setdefault(model, {}).setdefault(nodes, []).append([r["val_acc"][0] for r in read_log(path.parent)])
+        if model not in runs:
+            raise Missing(results / name / "final")
+    n_sizes = len(runs["HORN"])
+    fig, axes = plt.subplots(1, n_sizes, figsize=(3.7 * n_sizes, 3.4), sharey=True, squeeze=False)
+    for i, ax in enumerate(axes[0]):
+        for model, sizes in runs.items():
+            nodes = sorted(sizes)[i]
+            error = 100 * (1 - np.array(sizes[nodes]))
+            epochs = np.arange(1, error.shape[1] + 1)
+            ax.fill_between(epochs, error.min(0), error.max(0), color=MODEL_COLOURS[model], alpha=0.15, linewidth=0)
+            ax.plot(epochs, np.median(error, 0), color=MODEL_COLOURS[model], label=f"{model}, {nodes} nodes")
+        ax.set(xlabel="Epoch", yscale="log", title=("About 2.5k parameters", "About 10k parameters")[i])
+        ax.yaxis.set_major_locator(matplotlib.ticker.FixedLocator([1, 2, 5, 10, 20, 50, 100]))
+        ax.yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g"))
+        ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+        ax.legend(title=f"Median and range, {len(error)} seeds", title_fontsize=8, loc="upper right")
+    axes[0, 0].set_ylabel("Validation error (%)")
+    return fig
+
+
 def fig_throughput(results):
     path = results / "e2" / "bench" / "bench.csv"
     if not path.is_file():
@@ -303,7 +330,7 @@ def fig_eigenvalues(results):
     return fig
 
 
-FIGURES = {"smnist_curves": fig_smnist, "throughput": fig_throughput, "two_gpus": fig_two_gpus, "omega_gamma_sweep": fig_sweep,
+FIGURES = {"smnist_curves": fig_smnist, "study": fig_study, "throughput": fig_throughput, "two_gpus": fig_two_gpus, "omega_gamma_sweep": fig_sweep,
            "beat_traces": fig_beat_traces, "beat_tempo": fig_beat_tempo, "tempo_kept": fig_tempo_kept,
            "cue_sweep": fig_cue_sweep,
            "eigenvalues": fig_eigenvalues}
